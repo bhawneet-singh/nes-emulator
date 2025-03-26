@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+  <head>
+    <title>6502</title>
+    <link rel="stylesheet" href="./main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  </head>
+  <body>
+    <div class="main-view">
+      <div class="crt-screen">
+        <div>
+          <h1>NO SIGNAL</h1>
+        </div>
+        <div class="pattern-table-container">
+          <div class="pattern-table">
+            <canvas height="400" width="400"></canvas>
+          </div>
+          <div class="pattern-table"><canvas height="400" width="400"></canvas></div>
+          <div class="nes-ram">
+            <div class="mem-table">
+              <div class="mem-cell">addres</div>
+              <div class="mem-cell">0</div>
+              <div class="mem-cell">1</div>
+              <div class="mem-cell">2</div>
+              <div class="mem-cell">3</div>
+              <div class="mem-cell">4</div>
+              <div class="mem-cell">5</div>
+              <div class="mem-cell">6</div>
+              <div class="mem-cell">7</div>
+              <div class="mem-cell">8</div>
+              <div class="mem-cell">9</div>
+              <div class="mem-cell">a</div>
+              <div class="mem-cell">b</div>
+              <div class="mem-cell">c</div>
+              <div class="mem-cell">d</div>
+              <div class="mem-cell">e</div>
+              <div class="mem-cell">f</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="debugger">
+        <div id="flags" class="flags"></div>
+        <div id="register" class="register"></div>
+        <div class="exec-controls">
+          <div id="start-program" class="icon-container"><i class="fa-solid fa-play"></i></div>
+          <div class="icon-container"><i class="fa-solid fa-pause"></i></div>
+          <div id="step-into-btn" class="icon-container"><i class="fa-solid fa-turn-down"></i></div>
+          <div class="icon-container"><i class="fa-solid fa-chevron-right"></i></div>
+        </div>
+        <div class="program-data" id="program-data">
+          <div class="instruction">
+            <div class="break-point"></div>
+            <div class="program-counter"></div>
+            <div>Address</div>
+            <div>Instruction</div>
+            <div>Addressing Mode</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="main.js" type="module"></script>
+  </body>
+</html>
