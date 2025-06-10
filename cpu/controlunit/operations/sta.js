@@ -5,42 +5,42 @@ class STA extends Operation {
     super({ cpu })
   }
 
-  updateAndWrite() {
+  updateAndWrite = () => {
     this.operand = this.cpu.register.A
     this.writeAtAddress()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage(false)
     this.updateAndWrite()
   }
 
-  zeropagex() {
+  zeropagex = () => {
     this.fetchZeroPageX(false)
     this.updateAndWrite()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute(false)
     this.updateAndWrite()
   }
 
-  absolutex() {
+  absolutex = () => {
     this.fetchAbsoluteX(false)
     this.updateAndWrite()
   }
 
-  absolutey() {
+  absolutey = () => {
     this.fetchAbsoluteY(false)
     this.updateAndWrite()
   }
 
-  indirectx() {
+  indirectx = () => {
     this.fetchIndirectX(false)
     this.updateAndWrite()
   }
 
-  indirecty() {
+  indirecty = () => {
     this.fetchIndirectY(false)
     this.updateAndWrite()
   }

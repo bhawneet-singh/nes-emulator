@@ -5,49 +5,49 @@ class CMP extends Operation {
     super({ cpu })
   }
 
-  updateFlags() {
+  updateFlags = () => {
     const result = this.cpu.register.A - this.operand
     this.cpu.flags.C = (this.cpu.register.A >= this.operand) ? 1 : 0
     this.cpu.flags.N = (result & 0x80) ? 1 : 0
     this.cpu.flags.Z = (result === 0) ? 1 : 0
   }
 
-  immediate() {
+  immediate = () => {
     this.fetchImmediate()
     this.updateFlags()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.updateFlags()
   }
 
-  zeropagex() {
+  zeropagex = () => {
     this.fetchZeroPageX()
     this.updateFlags()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateFlags()
   }
 
-  absolutex() {
+  absolutex = () => {
     this.fetchAbsoluteX()
     this.updateFlags()
   }
 
-  absolutey() {
+  absolutey = () => {
     this.fetchAbsoluteY()
     this.updateFlags()
   }
 
-  indirectx() {
+  indirectx = () => {
     this.fetchAbsoluteY()
     this.updateFlags()
   }
 
-  indirecty() {
+  indirecty = () => {
     this.fetchIndirectY()
     this.updateFlags()
   }

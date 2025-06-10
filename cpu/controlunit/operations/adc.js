@@ -5,7 +5,7 @@ class ADC extends Operation {
     super({ cpu })
   }
 
-  updateAndWrite() {
+  updateAndWrite = () => {
     const result = this.cpu.register.A + this.operand + this.cpu.flags.C
     this.cpu.flags.V = ((~(this.cpu.register.A ^ this.operand) & (this.cpu.register.A ^ result)) >>> 7)
     this.operand = result
@@ -13,42 +13,42 @@ class ADC extends Operation {
     this.writeRegisterA()
   }
 
-  immediate() {
+  immediate = () => {
     this.fetchImmediate()
     this.updateAndWrite()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.updateAndWrite()
   }
 
-  zeropagex() {
+  zeropagex = () => {
     this.fetchZeroPageX()
     this.updateAndWrite()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateAndWrite()
   }
 
-  absolutex() {
+  absolutex = () => {
     this.fetchAbsoluteX()
     this.updateAndWrite()
   }
 
-  absolutey() {
+  absolutey = () => {
     this.fetchAbsoluteY()
     this.updateAndWrite()
   }
 
-  indirectx() {
+  indirectx = () => {
     this.fetchAbsoluteY()
     this.updateAndWrite()
   }
 
-  indirecty() {
+  indirecty = () => {
     this.fetchIndirectY()
     this.updateAndWrite()
   }

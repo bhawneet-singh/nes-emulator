@@ -15,11 +15,11 @@ class PPU {
     this.cartridge = this.bus.cartridge
   }
 
-  read(address) {
+  read = (address) => {
     return this.ppuRegister[address].value
   }
 
-  write(address, value) {
+  write = (address, value) => {
     // console.log("write", address.toString("16"), value.toString("16"))
     this.ppuRegister[address].value = value
   }

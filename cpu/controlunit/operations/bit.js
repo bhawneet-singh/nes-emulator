@@ -5,18 +5,18 @@ class BIT extends Operation {
     super({ cpu })
   }
 
-  updateFlags() {
+  updateFlags = () => {
     this.cpu.flags.C = (this.operand & 0x40) ? 1 : 0
     this.cpu.flags.N = (this.operand & 0x80) ? 1 : 0
     this.cpu.flags.Z = ((this.operand & this.cpu.register.A) === 0) ? 1 : 0
   }
 
-  immediate() {
+  immediate = () => {
     this.fetchImmediate()
     this.updateFlags()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateFlags()
   }

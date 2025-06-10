@@ -26,64 +26,57 @@ class CPU {
 
     this.controlunit = new ControlUnit({ cpu: this })
     this.receiveSignal()
-    this.nmi = [true]
+    this.nmi = []
     if (bus)
       this.nmiVector = ((bus.read(0xfffb) << 8) | bus.read(0xfffa))
   }
 
-  setBreakPoint(data) {
+  setBreakPoint = (data) => {
     this.breakPoint = parseInt(data.breakPoint)
   }
 
-  onStart() {
-    // if (!this.breakPoint)
-    //   return alert("no break point")
-    this.last = performance.now()
-    this.start = performance.now()
-    this.nmi = []
-
-    setInterval(() => {
-      console.log("puse")
-      this.nmi.push(true)
-    }, 500)
-    let i = 0
-
+  onStart = () => {
+    if (!this.breakPoint)
+      return console.log("no break point")
+    let last = performance.now()
+    let start = performance.now()
     try {
       while (this.programCounter < 64 * 1024) {
-        // if (i === 1000_000) {
-        //   console.log(performance.now() - start)
-        //   debugMessage(this)
-        //   break
-        // }
-        this.fetch(); this.controlunit.decode(); this.controlunit.execute();
-        if (nmi.pop()) {
-          console.log("int", nmi)
-          this.cpu.controlunit.operations.stack.nmi()
+        if (this.programCounter === this.breakPoint) {
+          console.log(performance.now() - start)
+          console.log(this)
+          debugMessage(this)
+          break
         }
+        this.fetch(); this.controlunit.decode(); this.controlunit.execute();
         if ((performance.now() - last) > 200) {
           debugMessage(this)
           last = performance.now()
         }
-        i++
       }
     } catch (err) {
       console.log(err, this.cpu)
     }
   }
 
-  onStepInto() {
+  onStepInto = () => {
     if (this.programCounter < 64 * 1024) {
       this.fetch(); this.controlunit.decode(); this.controlunit.execute();
       this.nmi.pop() && this.controlunit.operations.stack.nmi()
+      console.log(this.bus.ram)
       debugMessage(this);
     }
   }
 
-  fetch() {
+  onNmi = () => {
+    this.nmi.push(true)
+  }
+
+  fetch = () => {
     this.register.instructionRegister = this.bus.read(this.programCounter++)
   }
 
-  receiveSignal() {
+  receiveSignal = () => {
     addEventListener("message", (e) => {
       if (e.data.action === "debug") {
         this[e.data.service](e.data)

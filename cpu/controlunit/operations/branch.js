@@ -5,7 +5,7 @@ class Branch extends Operation {
     super({ cpu })
   }
 
-  branch() {
+  branch = () => {
     const offset = ((this.cpu.bus.read(this.cpu.programCounter++) << 24) >> 24)
     this.cpu.programCounter += offset
   }

@@ -5,47 +5,47 @@ class LDA extends Operation {
     super({ cpu })
   }
 
-  updateAndWrite() {
+  updateAndWrite = () => {
     this.updateFlags({ n: true, z: true })
     this.writeRegisterA()
   }
 
-  immediate() {
+  immediate = () => {
     this.fetchImmediate()
     this.updateAndWrite()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.updateAndWrite()
   }
 
-  zeropagex() {
+  zeropagex = () => {
     this.fetchZeroPageX()
     this.updateAndWrite()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateAndWrite()
   }
 
-  absolutex() {
+  absolutex = () => {
     this.fetchAbsoluteX()
     this.updateAndWrite()
   }
 
-  absolutey() {
+  absolutey = () => {
     this.fetchAbsoluteY()
     this.updateAndWrite()
   }
 
-  indirectx() {
+  indirectx = () => {
     this.fetchIndirectX()
     this.updateAndWrite()
   }
 
-  indirecty() {
+  indirecty = () => {
     this.fetchIndirectY()
     this.updateAndWrite()
   }

@@ -1,6 +1,7 @@
 import { Bus } from "./bus/bus.js"
 
 let bus = null
+
 onmessage = async (event) => {
   globalThis.nmi = []
   const action = event.data.action

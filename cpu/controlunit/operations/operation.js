@@ -4,51 +4,51 @@ class Operation {
     this.bus = cpu.bus
   }
 
-  fetchAccumulator() {
+  fetchAccumulator = () => {
     this.operand = this.cpu.register.A
   }
 
-  fetchImmediate() {
+  fetchImmediate = () => {
     this.operand = this.bus.read(this.cpu.programCounter++)
   }
 
-  fetchZeroPage(read = true) {
+  fetchZeroPage = (read = true) => {
     this.address = this.bus.read(this.cpu.programCounter++)
     read && (this.operand = this.bus.read(this.address))
   }
 
-  fetchZeroPageX(read = true) {
+  fetchZeroPageX = (read = true) => {
     this.address = ((this.bus.read(this.cpu.programCounter++) + this.cpu.register.X) % 256)
     read && (this.operand = this.bus.read(this.address))
   }
 
-  fetchZeroPageY(read = true) {
+  fetchZeroPageY = (read = true) => {
     this.address = ((this.bus.read(this.cpu.programCounter++) + this.cpu.register.Y) & 256)
     read && (this.operand = this.bus.read(this.address))
   }
 
-  fetchAbsolute(read = true) {
+  fetchAbsolute = (read = true) => {
     const low = this.bus.read(this.cpu.programCounter++)
     const high = this.bus.read(this.cpu.programCounter++)
     this.address = ((high << 8) | low)
     read && (this.operand = this.bus.read(this.address))
   }
 
-  fetchAbsoluteX(read = true) {
+  fetchAbsoluteX = (read = true) => {
     const low = this.bus.read(this.cpu.programCounter++)
     const high = this.bus.read(this.cpu.programCounter++)
     this.address = (((high << 8) | low) + this.cpu.register.X)
     read && (this.operand = this.bus.read(this.address))
   }
 
-  fetchAbsoluteY(read = true) {
+  fetchAbsoluteY = (read = true) => {
     const low = this.bus.read(this.cpu.programCounter++)
     const high = this.bus.read(this.cpu.programCounter++)
     this.address = (((high << 8) | low) + this.cpu.register.Y)
     read && (this.operand = this.bus.read(this.address))
   }
 
-  fetchIndirectX(read = true) {
+  fetchIndirectX = (read = true) => {
     const pointerAddress = this.bus.read(this.cpu.programCounter++)
     let byteLocation = (pointerAddress % 256) + this.cpu.register.X
     const low = this.bus.read(byteLocation++)
@@ -57,7 +57,7 @@ class Operation {
     read && (this.operand = this.bus.read(this.address))
   }
 
-  fetchIndirectY(read = true) {
+  fetchIndirectY = (read = true) => {
     const pointerAddress = this.bus.read(this.cpu.programCounter++)
     let byteLocation = pointerAddress % 256
     const low = this.bus.read(byteLocation++)
@@ -71,7 +71,7 @@ class Operation {
   writeRegisterY = () => this.cpu.register.Y = this.operand
   writeAtAddress = () => this.cpu.bus.write(this.address, this.operand)
 
-  updateFlags({ n, z, c, i, d, v }) {
+  updateFlags = ({ n, z, c, i, d, v }) => {
     if (c) {
       if (this.operand > 255) {
         this.cpu.flags.C = 1
