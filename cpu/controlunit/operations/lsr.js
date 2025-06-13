@@ -5,37 +5,37 @@ class LSR extends Operation {
     super({ cpu })
   }
 
-  update() {
+  update = () => {
     this.cpu.flags.C = (this.operand & 0x1)
     this.operand >>>= 1
     this.updateFlags({ n: true, z: true })
   }
 
-  accumulator() {
+  accumulator = () => {
     this.fetchAccumulator()
     this.update()
     this.writeRegisterA()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.update()
     this.writeAtAddress()
   }
 
-  zeropagex() {
+  zeropagex = () => {
     this.fetchZeroPageX()
     this.update()
     this.writeAtAddress()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.update()
     this.writeAtAddress()
   }
 
-  absolutex() {
+  absolutex = () => {
     this.fetchAbsoluteX()
     this.update()
     this.writeAtAddress()

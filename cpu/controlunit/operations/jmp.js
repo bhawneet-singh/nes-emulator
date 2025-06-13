@@ -5,14 +5,14 @@ class JMP extends Operation {
     super({ cpu })
   }
 
-  absolute() {
+  absolute = () => {
     const low = this.cpu.bus.read(this.cpu.programCounter++)
     const high = this.cpu.bus.read(this.cpu.programCounter++)
     const address = (high << 8) | low
     this.cpu.programCounter = address
   }
 
-  indirect() {
+  indirect = () => {
     const low = this.cpu.bus.read(this.cpu.programCounter++)
     const high = this.cpu.bus.read(this.cpu.programCounter++)
     const address = (high << 8) | low

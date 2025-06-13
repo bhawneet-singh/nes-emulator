@@ -6,32 +6,32 @@ class LDY extends Operation {
     super({ cpu })
   }
 
-  updateAndWrite() {
+  updateAndWrite = () => {
     this.updateFlags({ n: true, z: true })
     this.writeRegisterY()
   }
 
-  immediate() {
+  immediate = () => {
     this.fetchImmediate()
     this.updateAndWrite()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.updateAndWrite()
   }
 
-  zeropagex() {
+  zeropagex = () => {
     this.fetchZeroPageX()
     this.updateAndWrite()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateAndWrite()
   }
 
-  absolutex() {
+  absolutex = () => {
     this.fetchZeroPageX()
     this.updateAndWrite()
   }

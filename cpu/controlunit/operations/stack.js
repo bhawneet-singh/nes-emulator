@@ -5,13 +5,8 @@ class Stack extends Operation {
     super({ cpu })
   }
 
-  write(value) {
-    this.bus.write(--this.cpu.stackPointer | 0x0100, value)
-  }
-
-  read() {
-    return this.bus.read(this.cpu.stackPointer++ | 0x0100)
-  }
+  write = (value) => this.bus.write(--this.cpu.stackPointer | 0x0100, value)
+  read = () => this.bus.read(this.cpu.stackPointer++ | 0x0100)
 
   pha = () => this.write(this.cpu.register.A)
   php = () => {

@@ -5,39 +5,39 @@ class INC extends Operation {
     super({ cpu })
   }
 
-  updateAndWrite() {
+  updateAndWrite = () => {
     this.operand += 1
     this.updateFlags({ n: true, z: true })
     this.writeAtAddress()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.updateAndWrite()
   }
 
-  zeropagex() {
+  zeropagex = () => {
     this.fetchZeroPageX()
     this.updateAndWrite()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateAndWrite()
   }
 
-  absolutex() {
+  absolutex = () => {
     this.fetchAbsoluteX()
     this.updateAndWrite()
   }
 
-  inx() {
+  inx = () => {
     this.cpu.register.X = ((this.cpu.register.X + 1) & 0xff)
     this.operand = this.cpu.register.X
     this.updateFlags({ n: true, z: true })
   }
 
-  iny() {
+  iny = () => {
     this.cpu.register.Y = ((this.cpu.register.Y + 1) & 0xff)
     this.operand = this.cpu.register.Y
     this.updateFlags({ n: true, z: true })

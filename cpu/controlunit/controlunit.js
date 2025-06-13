@@ -26,12 +26,12 @@ class ControlUnit {
     ]
   }
 
-  decode() {
+  decode = () => {
     const opcode = this.cpu.register.instructionRegister
     this.operation = this.opcodes[opcode >>> 4][opcode & 0x0f]
   }
 
-  execute() {
+  execute = ()=> {
     if (this.operation)
       this.operation.exec({ cpu: this.cpu })
   }

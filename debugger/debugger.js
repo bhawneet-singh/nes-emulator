@@ -6,6 +6,7 @@ class Debugger {
     this.instruction = this.programData.querySelector(".instruction")
     this.stepInto = document.querySelector("#step-into-btn")
     this.startBtn = document.querySelector("#start-program")
+    this.nmiBtn = document.querySelector("#trigger-nmi")
     this.bus = bus
     this.prgRom = this.bus.cartridge.prgRom
     this.cpu = this.bus.cpu
@@ -20,6 +21,7 @@ class Debugger {
   initProgram() {
     this.stepInto.onclick = this.cpu.onStepInto
     this.startBtn.onclick = this.cpu.onStart
+    this.nmiBtn.onclick = this.cpu.triggerNMI
 
     for (let i = 0x8000; i < 0xFFFF;) {
       const idx = i - 0x8000

@@ -5,32 +5,32 @@ class LDX extends Operation {
     super({ cpu })
   }
 
-  updateAndWrite() {
+  updateAndWrite = () => {
     this.updateFlags({ n: true, z: true })
     this.writeRegisterX()
   }
 
-  immediate() {
+  immediate = () => {
     this.fetchImmediate()
     this.updateAndWrite()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.updateAndWrite()
   }
 
-  zeropagey() {
+  zeropagey = () => {
     this.fetchZeroPageY()
     this.updateAndWrite()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateAndWrite()
   }
 
-  absolutey() {
+  absolutey = () => {
     this.fetchAbsoluteY()
     this.updateAndWrite()
   }

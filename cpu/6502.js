@@ -15,16 +15,27 @@ class CPU {
     }
 
     this.controlunit = new ControlUnit({ cpu: this })
-    this.nmi = true
+    this.nmi = false
     if (bus)
       this.nmiVector = ((bus.read(0xfffb) << 8) | bus.read(0xfffa))
   }
 
   setBreakPoint = (breakPoint) => this.breakPoint = breakPoint
   runCpu = ({ cycle = 40_000 } = {}) => {
+    let last = performance.now()
     for (let i = 0; i < cycle; i++) {
       if (this.programCounter === this.breakPoint)
         return this.bus.debugger.update()
+
+      if (this.nmi) {
+        this.nmi = false
+        this.controlunit.operations.stack.nmi()
+      }
+      if ((performance.now() - last) > 250) {
+        this.bus.debugger.update()
+        last = performance.now()
+      }
+
       this.fetch(); this.controlunit.decode(); this.controlunit.execute();
     }
     this.bus.debugger.update()

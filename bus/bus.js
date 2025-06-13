@@ -11,9 +11,10 @@ class Bus {
     this.cpu = new CPU({ bus: this })
     this.ppu = new PPU({ bus: this })
     this.debugger = new Debugger({ bus: this })
-    // const resetVector = ((this.read(0xfffd) << 8) | this.read(0xfffc))
-    // const nmi = ((this.read(0xfffb) << 8) | this.read(0xfffa))
-    // console.log(nmi.toString("16"))
+
+    this.memoryViewer = document.querySelector(".nes-ram")
+    this.memoryRow = document.querySelector(".mem-table").cloneNode(true)
+    this.updateRam()
   }
 
   read = (address) => {
@@ -47,6 +48,22 @@ class Bus {
 
   getHexString = (number, digit = 4) => {
     return "0x" + number.toString("16").padStart(digit, "0");
+  }
+
+
+  updateRam = () => {
+    let i = 0
+    this.memoryViewer.innerHTML = ""
+    this.memoryViewer.appendChild(this.memoryRow)
+    while (i < this.ram.length) {
+      const clone = this.memoryRow.cloneNode(true)
+      clone.children[0].textContent = this.getHexString(i)
+      for (let j = 0; j < 16; j++, i++) {
+        clone.children[j + 1].textContent = this.ram[i].toString("16")
+      }
+
+      this.memoryViewer.appendChild(clone)
+    }
   }
 }
 

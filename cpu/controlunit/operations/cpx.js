@@ -5,25 +5,24 @@ class CPX extends Operation {
     super({ cpu })
   }
 
-  updateFlags() {
+  updateFlags = () => {
     const result = this.cpu.register.X - this.operand
-
     this.cpu.flags.C = (this.cpu.register.X >= this.operand) ? 1 : 0
     this.cpu.flags.N = (result & 0x80) ? 1 : 0
     this.cpu.flags.Z = (result === 0) ? 1 : 0
   }
 
-  immediate() {
+  immediate = () => {
     this.fetchImmediate()
     this.updateFlags()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage()
     this.updateFlags()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute()
     this.updateFlags()
   }

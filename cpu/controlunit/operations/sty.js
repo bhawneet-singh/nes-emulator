@@ -5,22 +5,22 @@ class STY extends Operation {
     super({ cpu })
   }
 
-  updateAndWrite() {
+  updateAndWrite = () => {
     this.operand = this.cpu.register.Y
     this.writeAtAddress()
   }
 
-  zeropage() {
+  zeropage = () => {
     this.fetchZeroPage(false)
     this.updateAndWrite()
   }
 
-  zeropagey() {
+  zeropagey = () => {
     this.fetchZeroPageY(false)
     this.updateAndWrite()
   }
 
-  absolute() {
+  absolute = () => {
     this.fetchAbsolute(false)
     this.updateAndWrite()
   }

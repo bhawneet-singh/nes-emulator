@@ -5,37 +5,37 @@ class Transfer extends Operation {
     super({ cpu })
   }
 
-  tax() {
+  tax = () => {
     this.operand = this.cpu.register.A
     this.updateFlags({ n: true, z: true })
     this.writeRegisterX()
   }
 
-  tay() {
+  tay = () => {
     this.operand = this.cpu.register.A
     this.updateFlags({ n: true, z: true })
     this.writeRegisterY()
   }
 
-  tsx() {
+  tsx = () => {
     this.operand = this.cpu.stackPointer
     this.updateFlags({ n: true, z: true })
     this.writeRegisterX()
   }
 
-  txa() {
+  txa = () => {
     this.operand = this.cpu.register.X
     this.updateFlags({ n: true, z: true })
     this.writeRegisterA()
   }
 
-  txs() {
+  txs = () => {
     this.operand = this.cpu.register.X
     this.updateFlags({ n: true, z: true })
     this.cpu.stackPointer = this.operand
   }
 
-  tya() {
+  tya = () => {
     this.operand = this.cpu.register.Y
     this.updateFlags({ n: true, z: true })
     this.writeRegisterA()
