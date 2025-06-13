@@ -8,6 +8,6 @@ onmessage = async (event) => {
   if (action === "start") {
     const response = await fetch("/roms/smb.nes")
     const cartridge = await response.arrayBuffer()
-    bus = new Bus({ cartridge })
+    bus = new Bus({ cartridge, nmi: event.data.nmi })
   }
 }

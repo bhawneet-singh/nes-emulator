@@ -11,8 +11,9 @@ const debugMessage = async (cpu) => {
 }
 
 class CPU {
-  constructor({ bus }) {
+  constructor({ bus, nmi }) {
     this.bus = bus
+    this.nmi = nmi
     this.programCounter = 0x8000
     this.stackPointer = 0
     this.debug = globalThis.bool
@@ -26,7 +27,6 @@ class CPU {
 
     this.controlunit = new ControlUnit({ cpu: this })
     this.receiveSignal()
-    this.nmi = []
     if (bus)
       this.nmiVector = ((bus.read(0xfffb) << 8) | bus.read(0xfffa))
   }
@@ -40,19 +40,26 @@ class CPU {
       return console.log("no break point")
     let last = performance.now()
     let start = performance.now()
+    let i = 0
     try {
       while (this.programCounter < 64 * 1024) {
-        if (this.programCounter === this.breakPoint) {
-          console.log(performance.now() - start)
+        if (i > 1000_000) {
           console.log(this)
           debugMessage(this)
           break
         }
+        // if (this.programCounter === this.breakPoint) {
+        //   console.log(performance.now() - start)
+        //   console.log(this)
+        //   debugMessage(this)
+        //   break
+        // }
         this.fetch(); this.controlunit.decode(); this.controlunit.execute();
-        if ((performance.now() - last) > 200) {
-          debugMessage(this)
-          last = performance.now()
-        }
+        // if ((performance.now() - last) > 200) {
+        //   debugMessage(this)
+        //   last = performance.now()
+        // }
+        i++
       }
     } catch (err) {
       console.log(err, this.cpu)

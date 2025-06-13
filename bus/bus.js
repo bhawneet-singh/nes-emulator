@@ -3,11 +3,11 @@ import { CPU } from "../cpu/6502.js"
 import PPU from "../ppu/ppu.js"
 
 class Bus {
-  constructor({ cartridge }) {
+  constructor({ cartridge, nmi }) {
     this.cartridge = new Cartridge({ buffer: cartridge })
     this.ram = new Uint8Array(2 * 1024).fill(0)
 
-    this.cpu = new CPU({ bus: this })
+    this.cpu = new CPU({ bus: this, nmi })
     this.ppu = new PPU({ bus: this })
 
     // const resetVector = ((this.read(0xfffd) << 8) | this.read(0xfffc))
