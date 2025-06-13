@@ -1,19 +1,16 @@
-import { CPU } from "../cpu/6502.js"
-
 class Debugger {
-  constructor({ nes, prgRom }) {
+  constructor({ bus }) {
     this.flags = document.querySelector("#flags")
     this.register = document.querySelector("#register")
     this.programData = document.querySelector("#program-data")
     this.instruction = this.programData.querySelector(".instruction")
     this.stepInto = document.querySelector("#step-into-btn")
     this.startBtn = document.querySelector("#start-program")
-    this.nes = nes
-    this.prgRom = prgRom
-    this.cpu = new CPU({})
+    this.bus = bus
+    this.prgRom = this.bus.cartridge.prgRom
+    this.cpu = this.bus.cpu
 
     this.initProgram()
-    this.initUpdateListener()
   }
 
   getHexString(number, digit = 4) {
@@ -21,8 +18,8 @@ class Debugger {
   }
 
   initProgram() {
-    this.stepInto.onclick = this.onStepInto.bind(this)
-    this.startBtn.onclick = this.onStart.bind(this)
+    this.stepInto.onclick = this.cpu.onStepInto
+    this.startBtn.onclick = this.cpu.onStart
 
     for (let i = 0x8000; i < 0xFFFF;) {
       const idx = i - 0x8000
@@ -40,7 +37,7 @@ class Debugger {
       const operand = operation?.length !== 1 ? this.getHexString(value || 0, value > 256 ? 4 : 2) : ""
       const instructionRow = this.instruction.cloneNode(true)
       instructionRow.setAttribute("id", "line" + i)
-      instructionRow.children[0].onclick = this.setBreakPoint.bind(this)
+      instructionRow.children[0].onclick = this.setBreakPoint
       instructionRow.children[2].textContent = this.getHexString(i)
       instructionRow.children[3].textContent = `${operation?.name || "???"} ${operand}`
       instructionRow.children[4].textContent = `${operation?.type || "???"}`
@@ -50,22 +47,22 @@ class Debugger {
     this.update(this.cpu)
   }
 
-  setBreakPoint(event) {
+  setBreakPoint = (event) => {
     if (this.breakPointTarget)
       this.breakPointTarget.style.background = "transparent"
     this.breakPointTarget = event.target
     this.breakPoint = this.breakPointTarget.parentNode.children[2].textContent
     this.breakPointTarget.style.background = "red"
-    this.nes.postMessage({ action: "debug", service: "setBreakPoint", breakPoint: this.breakPoint })
+    this.cpu.setBreakPoint(parseInt(this.breakPoint))
   }
-
-  onStepInto() {
-    this.nes.postMessage({ action: "debug", service: "onStepInto" })
-  }
-
-  onStart() {
-    this.nes.postMessage({ action: "debug", service: "onStart" })
-  }
+  //
+  // onStepInto() {
+  //   this.nes.postMessage({ action: "debug", service: "onStepInto" })
+  // }
+  //
+  // onStart() {
+  //   this.nes.postMessage({ action: "debug", service: "onStart" })
+  // }
 
   updateProgramCounter(programCounter) {
     if (this.programCounter)
@@ -82,16 +79,10 @@ class Debugger {
     }
   }
 
-  async update(cpu) {
+  async update(cpu = this.cpu) {
     this.flags.innerHTML = `${Object.entries(cpu.flags).map(([key, value]) => `<span style="color:${value && 'red'}">${key}</span>`).join("  ")}`
     this.register.innerHTML = `<span>A = ${this.getHexString(cpu.register.A, 2)}</span><span>X = ${this.getHexString(cpu.register.X, 2)}</span><span>Y = ${this.getHexString(cpu.register.Y, 2)}</span><span>PC = ${this.getHexString(cpu.programCounter)}</span> <span>SP = ${this.getHexString(cpu.stackPointer, 2)}</span>`
     this.updateProgramCounter(cpu.programCounter)
-  }
-
-  initUpdateListener() {
-    this.nes.addEventListener("message", (e) => {
-      this.update(e.data)
-    })
   }
 }
 

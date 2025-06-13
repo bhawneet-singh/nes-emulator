@@ -1,5 +1,6 @@
 import { Cartridge } from "../cartridge/cartridge.js"
 import { CPU } from "../cpu/6502.js"
+import Debugger from "../debugger/debugger.js"
 import PPU from "../ppu/ppu.js"
 
 class Bus {
@@ -9,11 +10,10 @@ class Bus {
 
     this.cpu = new CPU({ bus: this })
     this.ppu = new PPU({ bus: this })
-
+    this.debugger = new Debugger({ bus: this })
     // const resetVector = ((this.read(0xfffd) << 8) | this.read(0xfffc))
     // const nmi = ((this.read(0xfffb) << 8) | this.read(0xfffa))
     // console.log(nmi.toString("16"))
-    postMessage({ type: "init-success", prgRom: this.cartridge.prgRom })
   }
 
   read = (address) => {

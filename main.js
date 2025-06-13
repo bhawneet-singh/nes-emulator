@@ -1,10 +1,5 @@
-import Debugger from "./debugger/debugger.js"
-const worker = new Worker("startup.js", { type: "module" })
+import { Bus } from "./bus/bus.js"
+const response = await fetch("/roms/smb.nes")
+const cartridge = await response.arrayBuffer()
 
-worker.onmessage = (e) => {
-  if (e.data.type === "init-success") {
-    const nesDebugger = new Debugger({ nes: worker, prgRom: e.data.prgRom })
-  }
-}
-
-worker.postMessage({ action: "start" })
+new Bus({ cartridge })
