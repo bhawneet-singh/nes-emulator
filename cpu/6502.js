@@ -31,14 +31,17 @@ class CPU {
         this.nmi = false
         this.controlunit.operations.stack.nmi()
       }
-      if ((performance.now() - last) > 250) {
+
+      console.log(performance.now() - last)
+      if ((performance.now() - last) > 50) {
+        console.log("called")
         this.bus.debugger.update()
+        this.bus.updateRam()
         last = performance.now()
       }
 
       this.fetch(); this.controlunit.decode(); this.controlunit.execute();
     }
-    this.bus.debugger.update()
     setTimeout(this.runCpu, 50)
   }
 
@@ -59,6 +62,7 @@ class CPU {
         this.controlunit.operations.stack.nmi()
       }
       this.bus.debugger.update()
+      this.bus.updateRam()
     }
   }
 
