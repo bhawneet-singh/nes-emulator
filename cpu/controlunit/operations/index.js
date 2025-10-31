@@ -99,7 +99,7 @@ class Operations {
       BEQ_REL: { name: "BEQ", type: "relative", cycles: 2, length: 2, exec: this.branch.beq },
 
       //BIT
-      BIT_ZRO: { name: "BIT", type: "zeropage", cycles: 3, length: 2, exec: this.bit.immediate },
+      BIT_ZRO: { name: "BIT", type: "zeropage", cycles: 3, length: 2, exec: this.bit.zeropage },
       BIT_ABS: { name: "BIT", type: "absolute", cycles: 4, length: 3, exec: this.bit.absolute },
 
       //BEQ

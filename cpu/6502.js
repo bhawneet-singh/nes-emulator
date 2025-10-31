@@ -16,33 +16,39 @@ class CPU {
 
     this.controlunit = new ControlUnit({ cpu: this })
     this.nmi = false
+    this.lastUpdate = performance.now()
     if (bus)
-      this.nmiVector = ((bus.read(0xfffb) << 8) | bus.read(0xfffa))
+      this.nmiVector = ((bus.read(0xfffb) << 8) | bus.read(0xfffa)) || 0xc85f
+    if (bus)
+      this.resetVector = ((bus.read(0xfffd) << 8 | bus.read(0xfffc)))
+
+    this.programCounter = this.resetVector || 0xc79e
+    console.log("nmi-res", this.nmiVector.toString("16"), this.resetVector.toString("16"))
   }
 
   setBreakPoint = (breakPoint) => this.breakPoint = breakPoint
-  runCpu = ({ cycle = 40_000 } = {}) => {
-    let last = performance.now()
+  runCpu = ({ cycle = 120_000 } = {}) => {
     for (let i = 0; i < cycle; i++) {
-      if (this.programCounter === this.breakPoint)
+      if (this.programCounter === this.breakPoint) {
+        // this.bus.updateRam()
         return this.bus.debugger.update()
+      }
 
       if (this.nmi) {
         this.nmi = false
         this.controlunit.operations.stack.nmi()
+        // this.bus.ppu.updateScreen()
       }
 
-      console.log(performance.now() - last)
-      if ((performance.now() - last) > 50) {
-        console.log("called")
+      if ((performance.now() - this.lastUpdate) > 250) {
         this.bus.debugger.update()
-        this.bus.updateRam()
-        last = performance.now()
+        // this.bus.updateRam()
+        this.lastUpdate = performance.now()
       }
 
       this.fetch(); this.controlunit.decode(); this.controlunit.execute();
     }
-    setTimeout(this.runCpu, 50)
+    requestAnimationFrame(this.runCpu, 100)
   }
 
   triggerNMI = () => this.nmi = true
@@ -60,6 +66,7 @@ class CPU {
       if (this.nmi) {
         this.nmi = false
         this.controlunit.operations.stack.nmi()
+        this.bus.ppu.updateScreen()
       }
       this.bus.debugger.update()
       this.bus.updateRam()

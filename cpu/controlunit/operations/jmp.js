@@ -16,8 +16,9 @@ class JMP extends Operation {
     const low = this.cpu.bus.read(this.cpu.programCounter++)
     const high = this.cpu.bus.read(this.cpu.programCounter++)
     const address = (high << 8) | low
-    let operand = this.cpu.bus.read(address)
-    this.cpu.programCounter = operand
+    let operandLow = this.cpu.bus.read(address)
+    let operandHigh = this.cpu.bus.read(address + 1)
+    this.cpu.programCounter = (operandHigh << 8) | operandLow
   }
 }
 

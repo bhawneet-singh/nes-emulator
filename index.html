@@ -11,14 +11,46 @@
   <body>
     <div class="main-view">
       <div class="crt-screen">
-        <div>
-          <h1>NO SIGNAL</h1>
+        <div class="nametable">
+          <canvas id="crt-screen-surface"></canvas>
+          <canvas style="display:none" id="crt-screen-surface-secondary"></canvas>
+          <div class="nes-ppu-ram">
+            <div class="mem-ppu-table">
+              <div class="mem-cell">address</div>
+              <div class="mem-cell">0</div>
+              <div class="mem-cell">1</div>
+              <div class="mem-cell">2</div>
+              <div class="mem-cell">3</div>
+              <div class="mem-cell">4</div>
+              <div class="mem-cell">5</div>
+              <div class="mem-cell">6</div>
+              <div class="mem-cell">7</div>
+              <div class="mem-cell">8</div>
+              <div class="mem-cell">9</div>
+              <div class="mem-cell">a</div>
+              <div class="mem-cell">b</div>
+              <div class="mem-cell">c</div>
+              <div class="mem-cell">d</div>
+              <div class="mem-cell">e</div>
+              <div class="mem-cell">f</div>
+            </div>
+          </div>
+        </div>
+        <div class="pallate-memory">
+          <div class="pallete">
+            <div class="pallete-color"></div>
+            <div class="pallete-color"></div>
+            <div class="pallete-color"></div>
+            <div class="pallete-color"></div>
+          </div>
         </div>
         <div class="pattern-table-container">
           <div class="pattern-table">
             <canvas height="400" width="400"></canvas>
           </div>
-          <div class="pattern-table"><canvas height="400" width="400"></canvas></div>
+          <div class="pattern-table">
+            <canvas height="400" width="400"></canvas>
+          </div>
           <div class="nes-ram">
             <div class="mem-table">
               <div class="mem-cell">addres</div>
@@ -45,6 +77,7 @@
       <div class="debugger">
         <div id="flags" class="flags"></div>
         <div id="register" class="register"></div>
+        <div id="ppu-register" class="ppu-register"></div>
         <div class="exec-controls">
           <div id="start-program" class="icon-container"><i class="fa-solid fa-play"></i></div>
           <div class="icon-container"><i class="fa-solid fa-pause"></i></div>

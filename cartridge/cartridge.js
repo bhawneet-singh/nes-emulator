@@ -6,7 +6,7 @@ class RomReader extends DataView {
     this.chrRomBanks = this.getUint8(5)
     this.ctrlByteOne = this.getUint8(6)
     this.ctrlByteTwo = this.getUint8(7)
-    this.prgRamSize = this.getUint8(8)
+    this.prgRamSize = this.getUint8(8) || 1
     this.prgRomSize = this.prgRomBanks * 16 * 1024
     this.chrRomSize = this.chrRomBanks * 8 * 1024
     this.trainer = (this.ctrlByteOne & 0x40)
@@ -14,6 +14,8 @@ class RomReader extends DataView {
     this.prgEnd = (this.prgStart + this.prgRomSize)
     this.chrStart = this.prgEnd
     this.chrEnd = (this.chrStart + this.chrRomSize)
+
+    console.log("df", this.prgRomSize.toString("16"))
   }
 
   get prgData() {
@@ -35,6 +37,8 @@ class Cartridge {
     // this.prgRom = [...testProgram.ldaAbsolute, ...testProgram.andImmidiate]
     this.prgRom = romReader.prgData
     this.chrRom = romReader.chrData
+
+    console.log(this.prgRom[1].toString("16"))
   }
 }
 

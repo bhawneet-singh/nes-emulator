@@ -7,7 +7,7 @@ class ASL extends Operation {
 
   update = () => {
     this.operand <<= 1
-    this.updateFlags({ n: true, z: true })
+    this.updateFlags({ n: true, z: true, c: true })
   }
 
   accumulator = () => {
