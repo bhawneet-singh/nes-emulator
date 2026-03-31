@@ -10,7 +10,7 @@ class Stack extends Operation {
 
   pha = () => this.write(this.cpu.register.A)
   php = () => {
-    const { N, V, un = 1, B = 0, D, I, Z, C } = this.cpu.flags
+    const { N, V, un = 1, B = 1, D, I, Z, C } = this.cpu.flags
     let status = ((N << 7) | (V << 6) | (un << 5) | (B << 4) | (D << 3) | (I << 2) | (Z << 1) | C)
     this.write(status)
   }

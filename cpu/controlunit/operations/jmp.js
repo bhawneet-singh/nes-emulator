@@ -13,11 +13,11 @@ class JMP extends Operation {
   }
 
   indirect = () => {
-    const low = this.cpu.bus.read(this.cpu.programCounter++)
+    let low = this.cpu.bus.read(this.cpu.programCounter++)
     const high = this.cpu.bus.read(this.cpu.programCounter++)
-    const address = (high << 8) | low
-    let operandLow = this.cpu.bus.read(address)
-    let operandHigh = this.cpu.bus.read(address + 1)
+    // const address = (high << 8) | low
+    let operandLow = this.cpu.bus.read((high << 8) | (low++))
+    let operandHigh = this.cpu.bus.read((high << 8) | (low & 0xff))
     this.cpu.programCounter = (operandHigh << 8) | operandLow
   }
 }

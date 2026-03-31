@@ -18,12 +18,12 @@ class Operation {
   }
 
   fetchZeroPageX = (read = true) => {
-    this.address = ((this.bus.read(this.cpu.programCounter++) + this.cpu.register.X) % 256)
+    this.address = ((this.bus.read(this.cpu.programCounter++) + this.cpu.register.X) & 0xff)
     read && (this.operand = this.bus.read(this.address))
   }
 
   fetchZeroPageY = (read = true) => {
-    this.address = ((this.bus.read(this.cpu.programCounter++) + this.cpu.register.Y) & 256)
+    this.address = ((this.bus.read(this.cpu.programCounter++) + this.cpu.register.Y) & 0xff)
     read && (this.operand = this.bus.read(this.address))
   }
 
@@ -37,14 +37,14 @@ class Operation {
   fetchAbsoluteX = (read = true) => {
     const low = this.bus.read(this.cpu.programCounter++)
     const high = this.bus.read(this.cpu.programCounter++)
-    this.address = (((high << 8) | low) + this.cpu.register.X)
+    this.address = ((((high << 8) | low) + this.cpu.register.X) & 0xffff)
     read && (this.operand = this.bus.read(this.address))
   }
 
   fetchAbsoluteY = (read = true) => {
     const low = this.bus.read(this.cpu.programCounter++)
     const high = this.bus.read(this.cpu.programCounter++)
-    this.address = (((high << 8) | low) + this.cpu.register.Y)
+    this.address = ((((high << 8) | low) + this.cpu.register.Y) & 0xffff)
     read && (this.operand = this.bus.read(this.address))
   }
 
@@ -52,7 +52,7 @@ class Operation {
     const pointerAddress = this.bus.read(this.cpu.programCounter++)
     let byteLocation = (pointerAddress % 256) + this.cpu.register.X
     const low = this.bus.read(byteLocation++)
-    const high = this.bus.read(byteLocation)
+    const high = this.bus.read(byteLocation & 0xff)
     this.address = ((high << 8) | low)
     read && (this.operand = this.bus.read(this.address))
   }
@@ -61,8 +61,8 @@ class Operation {
     const pointerAddress = this.bus.read(this.cpu.programCounter++)
     let byteLocation = pointerAddress % 256
     const low = this.bus.read(byteLocation++)
-    const high = this.bus.read(byteLocation)
-    this.address = (((high << 8) | low) + this.cpu.register.Y)
+    const high = this.bus.read(byteLocation & 0xff)
+    this.address = ((((high << 8) | low) + this.cpu.register.Y) & 0xffff)
     read && (this.operand = this.bus.read(this.address))
   }
 

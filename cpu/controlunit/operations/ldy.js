@@ -32,7 +32,7 @@ class LDY extends Operation {
   }
 
   absolutex = () => {
-    this.fetchZeroPageX()
+    this.fetchAbsoluteX()
     this.updateAndWrite()
   }
 }

@@ -1,390 +1,486 @@
-const nesMasterPalette = [
-  "#7C7C7C", "#0000FC", "#0000BC", "#4428BC", "#940084", "#A80020", "#A81000", "#881400",
-  "#503000", "#007800", "#006800", "#005800", "#004058", "#000000", "#000000", "#000000",
-  "#BCBCBC", "#0078F8", "#0058F8", "#6844FC", "#D800CC", "#E40058", "#F83800", "#E45C10",
-  "#AC7C00", "#00B800", "#00A800", "#00A844", "#008888", "#000000", "#000000", "#000000",
-  "#F8F8F8", "#3CBCFC", "#6888FC", "#9878F8", "#F878F8", "#F85898", "#F87858", "#FCA044",
-  "#F8B800", "#B8F818", "#58D854", "#58F898", "#00E8D8", "#787878", "#000000", "#000000",
-  "#FCFCFC", "#A4E4FC", "#B8B8F8", "#D8B8F8", "#F8B8F8", "#F8A4C0", "#F0D0B0", "#FCE0A8",
-  "#F8D878", "#D8F878", "#B8F8B8", "#B8F8D8", "#00FCFC", "#F8D8F8", "#000000", "#000000"
+class LoopyRegister {
+  coarseX = 0
+  coarseY = 0
+  fineY = 0
+  nametableX = 0
+  nametableY = 0
+  reg = 0
+}
+
+const masterPalette = [
+  { r: 124, g: 124, b: 124 }, { r: 0, g: 0, b: 252 }, { r: 0, g: 0, b: 188 }, { r: 68, g: 40, b: 188 },
+  { r: 148, g: 0, b: 132 }, { r: 168, g: 0, b: 32 }, { r: 168, g: 16, b: 0 }, { r: 136, g: 20, b: 0 },
+  { r: 80, g: 48, b: 0 }, { r: 0, g: 120, b: 0 }, { r: 0, g: 104, b: 0 }, { r: 0, g: 88, b: 0 },
+  { r: 0, g: 64, b: 88 }, { r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 },
+  { r: 188, g: 188, b: 188 }, { r: 0, g: 120, b: 248 }, { r: 0, g: 88, b: 248 }, { r: 104, g: 68, b: 252 },
+  { r: 216, g: 0, b: 204 }, { r: 228, g: 0, b: 88 }, { r: 248, g: 56, b: 0 }, { r: 228, g: 92, b: 16 },
+  { r: 172, g: 124, b: 0 }, { r: 0, g: 184, b: 0 }, { r: 0, g: 168, b: 0 }, { r: 0, g: 168, b: 68 },
+  { r: 0, g: 136, b: 136 }, { r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 },
+  { r: 248, g: 248, b: 248 }, { r: 60, g: 188, b: 252 }, { r: 104, g: 136, b: 252 }, { r: 152, g: 120, b: 248 },
+  { r: 248, g: 120, b: 248 }, { r: 248, g: 88, b: 152 }, { r: 248, g: 120, b: 88 }, { r: 252, g: 160, b: 68 },
+  { r: 248, g: 184, b: 0 }, { r: 184, g: 248, b: 24 }, { r: 88, g: 216, b: 84 }, { r: 88, g: 248, b: 152 },
+  { r: 0, g: 232, b: 216 }, { r: 120, g: 120, b: 120 }, { r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 },
+  { r: 252, g: 252, b: 252 }, { r: 164, g: 228, b: 252 }, { r: 184, g: 184, b: 248 }, { r: 216, g: 184, b: 248 },
+  { r: 248, g: 184, b: 248 }, { r: 248, g: 164, b: 192 }, { r: 240, g: 208, b: 176 }, { r: 252, g: 224, b: 168 },
+  { r: 248, g: 216, b: 120 }, { r: 216, g: 248, b: 120 }, { r: 184, g: 248, b: 184 }, { r: 184, g: 248, b: 216 },
+  { r: 0, g: 252, b: 252 }, { r: 248, g: 216, b: 248 }, { r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 }
 ]
 
-const config = {
-  pixelSize: 3.1
-}
-
-
-const getIndexForAttribute = ({ row, col }) => {
-  const colAttr = Math.ceil((col / 32) * 8)
-  const rowAttr = Math.ceil((row / 32) * 8)
-
-  const idx = (colAttr - 1) + ((rowAttr - 1) * 8)
-  const subIndexCol = Math.round((col % 4) / 2)
-  const subIndexRow = Math.round((row % 4) / 2)
-
-  let shift = 0
-  if (subIndexRow === 1)
-    if (subIndexCol === 1)
-      shift = 0
-    else
-      shift = 2
-  else
-    if (subIndexCol === 1)
-      shift = 4
-    else
-      shift = 6
-
-  return { idx, shift }
-}
-
-class PPU {
-  ppuRegister = {
-    0x2000: {
-      value: 0,
-      write: (value) => {
-        this.ppuRegister[0x2000].value = value
-        console.log("value --> ", value.toString("16"))
-      },
-      read: () => {
-        return this.ppuRegister[0x2000].value
-      },
+class Ppu {
+  register = {
+    control: {
+      nmi: 0,
+      spriteSize: 0,
+      backgroundTable: 0,
+      spriteTable: 0,
+      vRamInc: 0,
     },
-    0x2001: { value: 0, write: 0, read: 0, write: () => { } },
-    0x2002: {
-      value: 0b0000_0000,
-      write: 0,
-      read: () => {
-        const data = this.ppuRegister[0x2002].value
-        this.ppuRegister[0x2002].value &= 0x0111_1111
-        return data
-      },
-      write: () => { }
+    status: 0,
+    mask: {
+      emBlue: 0,
+      emGreen: 0,
+      emRed: 0,
+      sprites: 0,
+      background: 0,
+      leftSprite: 0,
+      leftBackground: 0,
+      greyscale: 0
     },
-    0x2003: { value: 0, write: 0, read: 0, write: () => { } },
-    0x2004: { value: 0, write: 0, read: 0, write: () => { } },
-    0x2005: {
-      value: 0, write: 0, read: 0, write: () => {
-      }
-    },
-    0x2006: {
-      value: 0,
-      idx: 0,
-      write: (value) => {
-        if (this.ppuRegister[0x2006].idx == 0) {
-          this.ppuRegister[0x2006].value = (value << 8)
-          this.ppuRegister[0x2006].idx = 1
+    t: new LoopyRegister(),
+    v: new LoopyRegister(),
+    fineX: 0,
+    w: 0,
+    n: 0
+  }
+  nmi = 0
+
+  nextTileIndex = 0
+  nextTileAttributeLow = 0
+  nextTileAttributeHigh = 0
+
+  nextTileBgLow = 0
+  nextTileBgHigh = 0
+
+  shiftRegister = {
+    bgShiftRegisterHigh: 0,
+    bgShiftRegisterLow: 0,
+    attributeShiftRegisterLow: 0,
+    attributeShiftRegisterHigh: 0
+  }
+
+  oamShiftRegisters = {
+    lowBitShiftRegisters: new Array(8),
+    highBigShiftRegisters: new Array(8)
+  }
+
+  spriteCount = 0
+
+  ppuDataBuffer = 0
+
+  constructor({ bus }) {
+    this.bus = bus
+    this.counter = 0
+    this.scanline = 0
+    this.nametables = Array.from({ length: 1024 * 2 }, () => 0)
+    this.paletteMemory = Array.from({ length: 32 }, () => 0)
+    this.oamMemory = Array.from({ length: 256 }, () => 0)
+    // this.framebuffer = new Uint8ClampedArray({ length: 256 * 240 * 4 })
+
+    this.secondaryOam = Array.from({ length: 8 }, () => 0)
+  }
+
+  write(address, value) {
+    switch (address) {
+      case 0x2000:
+        this.register.control.nmi = (value >>> 7)
+        this.register.control.spriteSize = ((value >>> 6) & 0x1)
+        this.register.control.backgroundTable = ((value >>> 4) & 0x1)
+        this.register.control.spriteTable = ((value >>> 3) & 0x1)
+        this.register.control.vRamInc = (((value) >>> 2) & 0x1)
+        const nametable = (value & 0x03)
+        this.register.t.nametableX = (nametable & 0b1)
+        this.register.t.nametableY = ((nametable >> 1) & 0b1)
+        break
+      case 0x2001:
+        this.register.mask.emBlue = (value >>> 7)
+        this.register.mask.emGreen = ((value >>> 6) & 0x1)
+        this.register.mask.emRed = ((value >>> 5) & 0x1)
+        this.register.mask.sprites = ((value >>> 4) & 0x1)
+        this.register.mask.background = ((value >>> 3) & 0x1)
+        this.register.mask.leftSprite = ((value >>> 2) & 0x1)
+        this.register.mask.leftBackground = ((value >>> 1) & 0x1)
+        this.register.mask.greyscale = (value & 0x1)
+        break
+      case 0x2002:
+        break;
+      case 0x2005:
+        if (!this.register.w) {
+          this.register.fineX = (value & 0x07)
+          this.register.t.coarseX = ((value & 0xf8) >>> 3)
+          this.register.w = 1
         } else {
-          this.ppuRegister[0x2006].value = (this.ppuRegister[0x2006].value | value)
-          this.ppuRegister[0x2006].idx = 0
-          console.log("address written ", this.ppuRegister[0x2006].value.toString("16"))
-          this.updateRegister()
+          this.register.t.fineY = (value & 0x07)
+          this.register.t.coarseY = ((value & 0xf8) >>> 3)
+          this.register.w = 0
         }
-      },
-      increament: () => {
-        const downward = this.ppuRegister[0x2000].value & 0x04
-        const value = this.ppuRegister[0x2006].value
-        this.ppuRegister[0x2006].value += (downward ? 32 : 1)
-        return value
-      },
-      read: 0,
-    },
-    0x2007: {
-      value: 0, write: 0,
-      read: () => {
-        const address = this.ppuRegister[0x2006].increament()
+        break
+      case 0x2006:
+        if (!this.register.w) {
+          this.register.t.reg = value
+          this.register.w = 1
+        } else {
+          this.register.t.reg = ((this.register.t.reg << 8) | value)
+          this.register.v.reg = this.register.t.reg
+          this.register.w = 0
+        }
+        break
+      case 0x2007:
+        if (this.register.v.reg >= 0x2000 && this.register.v.reg <= 0x27FF) {
+          this.nametables[this.register.v.reg - 0x2000] = value
+          this.register.v.reg += (this.register.control.vRamInc ? 32 : 1)
+        } else if (this.register.v.reg >= 0x3f00 && this.register.v.reg <= 0x3f1f) {
+          const address = (this.register.v.reg - 0x3f00)
+          this.register.v.reg += (this.register.control.vRamInc ? 32 : 1)
+          this.paletteMemory[address] = value
+          postMessage({ type: "palette", data: this.paletteMemory })
+        }
+        break
+    }
+  }
+
+  read(address) {
+    switch (address) {
+      case 0x2002:
+        const status = this.register.status
+        this.register.status &= (~0x80)
+        this.register.w = 0
+        return status
+      case 0x2007:
+        const address = this.register.v.reg
+        this.register.v.reg += (this.register.control.vRamInc ? 32 : 1)
         let data = this.ppuDataBuffer
         if (address <= 0x2000) {
-          this.ppuDataBuffer = this.cartridge.chrRom[address]
+          this.ppuDataBuffer = this.bus.cartridge.chrRom[address]
         } else {
           data = this.ppuDataBuffer
         }
         return data
-      },
-      write: (value) => {
-        if (this.ppuRegister[0x2006].value >= 0x3f00 && this.ppuRegister[0x2006].value <= 0x3f1f) {
-          this.paletteMemory[this.ppuRegister[0x2006].increament() - 0x3f00] = value
-          // console.log("writing at ", this.ppuRegister[0x2006].value.toString("16"), value.toString("16"))
-          // console.log("palette index at ", (this.ppuRegister[0x2006].value - 0x3f00).toString("16"))
-          this.updatePalettes()
-          this.updateRegister()
-        } else {
-          this.nametables[this.ppuRegister[0x2006].increament() - 0x2000] = value
-          this.updateRegister()
-        }
-      }
-    },
-  }
-
-  updateRegister = () => {
-    const downward = this.ppuRegister[0x2000].value & 0x02
-    this.register.innerHTML = `
-      <span>ppu address = ${this.getHexString(this.ppuRegister[0x2006].value, 2)}</span>
-      <span>increament counter = ${downward ? 32 : 1}</span>
-    `
-  }
-
-  updatePalettes = () => {
-    this.pallateView.innerHTML = ""
-    for (let i = 0; i < 4; i++) {
-      const clone = this.palette.cloneNode(true)
-      clone.children[0].textContent = this.paletteMemory[16].toString("16")
-      clone.children[0].style.background = nesMasterPalette[this.paletteMemory[16]]
-      for (let j = 1; j < 4; j++) {
-        clone.children[j].textContent = this.paletteMemory[(i * 4) + j].toString("16")
-        clone.children[j].style.background = nesMasterPalette[this.paletteMemory[(i * 4) + j]]
-        this.pallateView.appendChild(clone)
-      }
     }
+    return 0xff;
   }
 
-  constructor({ bus }) {
-    this.bus = bus
-    this.cartridge = this.bus.cartridge
-    this.pallateView = document.querySelector(".pallate-memory")
-    this.palette = this.pallateView.children[0].cloneNode(true)
-    this.patternTables = document.querySelectorAll(".pattern-table")
-    this.screen = document.querySelector("#crt-screen-surface")
-    this.screenTwo = document.querySelector("#crt-screen-surface-secondary")
-    this.ppuMemoryView = document.querySelector(".nes-ppu-ram")
-    this.ppuMemoryRow = document.querySelector(".mem-ppu-table").cloneNode(true)
-    this.register = document.querySelector("#ppu-register")
-    this.patternTable = {
-      left: {
-        canvas: this.patternTables[0].children[0],
-        ctx: this.patternTables[0].children[0].getContext("2d")
-      },
-      right: {
-        canvas: this.patternTables[1].children[0],
-        ctx: this.patternTables[1].children[0].getContext("2d")
-      }
-    }
-    this.colorPallete = ["transparent", "red", "yellow", "green"]
-    this.nametables = Array.from({ length: 1024 }, () => 0)
-    this.paletteMemory = Array.from({ length: 32 }, () => 0)
-    this.oamMemory = Array.from({ length: 256 }, () => 0)
-
-    this.initPatternTable()
-    this.initMainScreen()
-  }
-
-  initMainScreen = () => {
-    this.crt = {
-      ctx: this.screen.getContext("2d"),
-      ctx2: this.screenTwo.getContext("2d"),
-      canvas: this.screen
-    }
-    this.screen.width = (config.pixelSize * 8 * 32)
-    this.screen.height = (config.pixelSize * 8 * 30)
-    this.screen.style.width = (config.pixelSize * 8 * 32) + "px"
-    this.screen.style.height = (config.pixelSize * 8 * 30) + "px"
-    // this.screen.style.border = "1px solid red"
-
-    this.screenTwo.width = (config.pixelSize * 8 * 32)
-    this.screenTwo.height = (config.pixelSize * 8 * 30)
-    this.screenTwo.style.width = (config.pixelSize * 8 * 32) + "px"
-    this.screenTwo.style.height = (config.pixelSize * 8 * 30) + "px"
-    this.ppuDataBuffer = 0
-
-    this.frameBuffer = this.crt.ctx.createImageData(this.screen.width, this.screen.height)
-    // this.screenTwo.style.border = "1px solid red"
-    this.updateScreen()
-  }
-
-  updateScreen = () => {
-    this.clear()
-    // this.updatePPURam()
-
-    console.log("called")
-    const data = this.frameBuffer.data
-
-    for (let i = 0; i < 30; i++) {
-      for (let j = 0; j < 32; j++) {
-        const { idx, shift } = getIndexForAttribute({ row: i + 1, col: j + 1 })
-        const paletteIdx = ((this.nametables[960 + idx] >>> shift) & 0b11)
-        const activePalette = []
-        activePalette.push(nesMasterPalette[this.paletteMemory[16]])
-        for (let i = 1; i <= 3; i++) {
-          activePalette.push(nesMasterPalette[this.paletteMemory[(paletteIdx * 4) + i]])
-        }
-        // console.log(activePalette)
-        data[i] = 255
-        data[i + 1] = 0
-        data[i + 2] = 0
-        data[i + 3] = 255
-        // this.drawAt({ xPos: 8 * j, yPos: 8 * i, ctx: this.crt.ctx, tileIdx: this.nametables[((i * 32) + j)], colorPalette: activePalette })
-        // this.drawAt({ xPos: 8 * j, yPos: 8 * i, ctx: this.crt.ctx2, tileIdx: this.nametables[1024 + ((i * 32) + j)], colorPalette: activePalette })
-        // this.textAt({ xPos: 8 * j, yPos: 8 * i, text: this.nametables[(i * 32) + j]?.toString("16") || 0, ctx: this.crt.ctx })
-      }
-    }
-
-    this.crt.ctx.putImageData(this.frameBuffer, 0, 0)
-    this.ppuRegister[0x2002].value = (this.ppuRegister[0x2002].value | 0b1000_0000)
-    setTimeout(this.updateScreen, 100)
-  }
-
-  getHexString = (number, digit = 4) => {
-    return "0x" + number.toString("16").padStart(digit, "0");
-  }
-
-  updatePPURam = () => {
-    let i = 0
-    this.ppuMemoryView.innerHTML = ""
-    this.ppuMemoryView.appendChild(this.ppuMemoryRow)
-    while (i < 1024) {
-      const clone = this.ppuMemoryRow.cloneNode(true)
-      clone.children[0].textContent = this.getHexString(0x2000 + i)
-      for (let j = 0; j < 16; j++, i++) {
-        clone.children[j + 1].textContent = this.nametables[i].toString("16")
-      }
-      this.ppuMemoryView.appendChild(clone)
-    }
-  }
-
-
-  clear = () => {
-    this.crt.ctx.clearRect(0, 0, this.crt.canvas.width, this.crt.canvas.height);
-  }
-
-  textAt({ xPos, yPos, ctx, text }) {
-    ctx.font = "12px Arial"
-    ctx.fillStyle = "#ff0000"
-    ctx.fillText(text, (xPos * config.pixelSize) + 4, (yPos * config.pixelSize) + 14)
-  }
-
-  initPatternTable() {
-
-    // return this.drawAtNameTableIdx({ nametableIdx: 32, tileIdx: 0xfe })
-    // preview
-    for (let i = 0; i < 128; i++) {
-      this.drawLine({ line: i, ctx: this.patternTable.left.ctx })
-    }
-    for (let i = 128; i < 256; i++) {
-      this.drawLine({ line: i, ctx: this.patternTable.right.ctx, offset: -128 })
-    }
-  }
-
-  drawAtNameTableIdx({ nametableIdx, tileIdx }) {
-    const xPos = (nametableIdx % 32) * 8
-    const yPos = parseInt(nametableIdx / 32) * 8
-    console.log("y post -->", yPos, xPos)
-    this.drawAt({ xPos, yPos, tileIdx })
-  }
-
-  drawAt({ xPos, yPos, tileIdx, ctx = this.patternTable.left.ctx, colorPalette = this.colorPallete }) {
-    const idx = 4096 + (tileIdx * 16)
-    for (let i = idx; i < (idx + 8); i++) {
-      const firstPlane = this.cartridge.chrRom[i]
-      const secondPlane = this.cartridge.chrRom[i + 8]
-      for (let j = 0; j < 8; j++) {
-        const firstBit = ((firstPlane >>> (7 - j)) & 0x1)
-        const secondBit = ((secondPlane >>> (7 - j)) & 0x1)
-        const colorValue = ((secondBit << 1) | firstBit)
-        this.pixel({
-          color: colorPalette[colorValue],
-          ctx,
-          x: xPos + j,
-          y: yPos + (i - idx)
-        })
-      }
-    }
-  }
-
-  getSprite(tileIdx = 0) {
-    const idx = tileIdx * 16
-    for (let i = idx; i < (idx + 8); i++) {
-      const firstPlane = this.cartridge.chrRom[i]
-      const secondPlane = this.cartridge.chrRom[i + 8]
-      for (let j = 0; j < 8; j++) {
-        const firstBit = ((firstPlane >>> (7 - j)) & 0x1)
-        const secondBit = ((secondPlane >>> (7 - j)) & 0x1)
-        const colorValue = ((secondBit << 1) | firstBit)
-        this.pixel({
-          color: this.colorPallete[colorValue],
-          ctx: this.patternTable.left.ctx,
-          x: j,
-          y: i - idx
-        })
-      }
-    }
-  }
-
-  drawSprite() {
-    for (let i = 0; i < 8; i++) {
-      const firstPlane = this.cartridge.chrRom[i]
-      const secondPlane = this.cartridge.chrRom[i + 8]
-      for (let j = 0; j < 8; j++) {
-        const firstBit = ((firstPlane >>> (7 - j)) & 0x1)
-        const secondBit = ((secondPlane >>> (7 - j)) & 0x1)
-        const colorValue = ((secondBit << 1) | firstBit)
-        this.pixel({
-          color: this.colorPallete[colorValue],
-          ctx: this.patternTable.left.ctx,
-          x: j,
-          y: i
-        })
-      }
-    }
-  }
-
-  drawLine({ line = 0, ctx, offset = 0 }) {
-    for (let i = 0; i < 16; i++) {
-      const lineIdx = (((256 * parseInt((line / 8))) + (line % 8)))
-      const idx = ((i * 16) + lineIdx)
-      const firstPlane = this.cartridge.chrRom[idx]
-      const secondPlane = this.cartridge.chrRom[idx + 8]
-      for (let j = 0; j < 8; j++) {
-        const firstBit = ((firstPlane >>> (7 - j)) & 0x1)
-        const secondBit = ((secondPlane >>> (7 - j)) & 0x1)
-        const colorValue = ((secondBit << 1) | firstBit)
-        this.pixel({
-          color: this.colorPallete[colorValue],
-          ctx,
-          x: (i * 8) + j,
-          y: offset + line
-        })
-      }
-    }
-  }
-
-  pixel({ ctx, x, y, color }) {
-    const pixelSize = 3.1
-    // const pixelSize = 10
-    ctx.fillStyle = color
-    ctx.strokeStyle = color
-    ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize)
-    ctx.strokeRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize)
-  }
-
-  read(address) {
-    return this.ppuRegister[address]?.read ? this.ppuRegister[address].read() : this.ppuRegister[address].value
-  }
-
-  write(address, value) {
-    this.ppuRegister[address].write(value)
-    // this.ppuRegister[address].value = value
-  }
-
-  dma(address, value) {
-    // console.log("DMA initiated at ", address.toString("16"), value.toString("16"))
+  dma(_, value) {
     const pageLocation = (value << 8)
     for (let i = 0; i < 256; i++) {
-
       const data = this.bus.read(pageLocation + i)
       this.oamMemory[i] = data
     }
+    postMessage({ type: "oam", data: this.oamMemory })
+  }
 
-    for (let i = 0; i < 256; i += 4) {
-      if (this.oamMemory[i + 1]) {
-        // this.ppuRegister[0x2002].value = 0b1011_1111
-        this.ppuRegister[0x2002].value = (this.ppuRegister[0x2002].value | 0b0100_0000)
-        console.log("value", this.ppuRegister[0x2002].value.toString("16"))
-        console.log("y: ", this.oamMemory[i + 0])
-        console.log("idx: ", this.oamMemory[i + 1])
-        console.log("attribute: ", this.oamMemory[i + 2])
-        console.log("x: ", this.oamMemory[i + 3])
+  populateShiftRegister() {
+    this.shiftRegister.bgShiftRegisterLow = ((this.shiftRegister.bgShiftRegisterLow & 0xff00) | this.nextTileBgLow)
+    this.shiftRegister.bgShiftRegisterHigh = ((this.shiftRegister.bgShiftRegisterHigh & 0xff00) | this.nextTileBgHigh)
+
+    this.shiftRegister.attributeShiftRegisterLow = ((this.shiftRegister.attributeShiftRegisterLow & 0xff00) | (this.nextTileAttributeLow ? 0xff : 0x00))
+    this.shiftRegister.attributeShiftRegisterHigh = ((this.shiftRegister.attributeShiftRegisterHigh & 0xff00) | (this.nextTileAttributeHigh ? 0xff : 0x00))
+  }
+
+  incrementCoarseX() {
+    if (this.register.mask.sprites || this.register.mask.background) {
+      if (this.register.v.coarseX === 31) {
+        this.register.v.coarseX = 0
+        this.register.v.nametableX = (!this.register.v.nametableX & 0x1)
+      } else {
+        this.register.v.coarseX++
+      }
+    }
+  }
+
+  incrementCoarseY() {
+    if (this.register.mask.sprites || this.register.mask.background) {
+      if (this.register.v.fineY < 7) {
+        this.register.v.fineY++
+      } else {
+        this.register.v.fineY = 0
+        if (this.register.v.coarseY === 29) {
+          this.register.v.coarseY = 0
+        } else {
+          this.register.v.coarseY++
+        }
+      }
+    }
+  }
+
+  transferX() {
+    if (this.register.mask.sprites || this.register.mask.background) {
+      this.register.v.coarseX = this.register.t.coarseX
+      this.register.v.nametableX = this.register.t.nametableX
+    }
+  }
+
+  transferY() {
+    if (this.register.mask.sprites || this.register.mask.background) {
+      this.register.v.coarseY = this.register.t.coarseY
+      this.register.v.fineY = this.register.t.fineY
+    }
+  }
+
+  updateShifter() {
+    if (this.register.mask.sprites || this.register.mask.background) {
+      this.shiftRegister.bgShiftRegisterLow <<= 1
+      this.shiftRegister.bgShiftRegisterHigh <<= 1
+
+      this.shiftRegister.attributeShiftRegisterLow <<= 1
+      this.shiftRegister.attributeShiftRegisterHigh <<= 1
+    }
+
+    if (this.register.mask.sprites && this.counter >= 1 && this.counter < 258) {
+      for (let i = 0; i < this.spriteCount; i++) {
+        if (this.secondaryOam[i].x > 0) {
+          this.secondaryOam[i].x--
+        } else {
+          this.oamShiftRegisters.lowBitShiftRegisters[i] <<= 1
+          this.oamShiftRegisters.highBigShiftRegisters[i] <<= 1
+        }
+      }
+    }
+  }
+
+
+  loadAttributeBits() {
+    if (this.register.mask.sprites || this.register.mask.background) {
+      const x = parseInt(this.register.v.coarseX / 4)
+      const y = parseInt(this.register.v.coarseY / 4)
+      let attributeByte = this.nametables[(this.register.v.nametableX * 1024) + 960 + (y * 8) + x]
+
+      const tileX = (this.register.v.coarseX % 4)
+      const tileY = (this.register.v.coarseY % 4)
+
+      if (tileX < 2) {
+        if (tileY > 1) {
+          attributeByte >>= 4
+        }
+      } else {
+        if (tileY < 2) {
+          attributeByte >>= 2
+        } else {
+          attributeByte >>= 6
+        }
+      }
+
+      this.nextTileAttributeLow = (attributeByte & 0b01)
+      this.nextTileAttributeHigh = (attributeByte & 0b10)
+    }
+  }
+
+  fetchBgPixelData() {
+    this.updateShifter()
+    switch ((this.counter - 1) % 8) {
+      case 0:
+        this.populateShiftRegister()
+        this.nextTileIndex = this.nametables[((1024 * this.register.v.nametableX) + (this.register.v.coarseY * 32) + this.register.v.coarseX)]
+        break;
+      case 3:
+        this.loadAttributeBits()
+        break;
+      case 5:
+        this.nextTileBgLow = this.bus.cartridge.chrRom[(this.register.control.backgroundTable * 4096) + (this.nextTileIndex * 16) + this.register.v.fineY]
+        break
+      case 6:
+        this.nextTileBgHigh = this.bus.cartridge.chrRom[(this.register.control.backgroundTable * 4096) + (this.nextTileIndex * 16) + 8 + this.register.v.fineY]
+        break
+      case 7:
+        this.incrementCoarseX()
+        break
+    }
+  }
+
+  spriteClear() {
+    for (let i = 0; i < this.spriteCount; i++) {
+      this.secondaryOam[i] = null
+    }
+    this.spriteCount = 0
+  }
+
+  flipbyte(b) {
+    b = (b & 0xF0) >> 4 | (b & 0x0F) << 4;
+    b = (b & 0xCC) >> 2 | (b & 0x33) << 2;
+    b = (b & 0xAA) >> 1 | (b & 0x55) << 1;
+    return b & 0xff;
+  }
+
+  spriteEval() {
+    for (let i = 0; i < 64; i++) {
+      const idx = (i * 4)
+      const y = this.oamMemory[idx]
+      const x = this.oamMemory[idx + 3]
+      const tileIdx = this.oamMemory[idx + 1]
+      const attr = this.oamMemory[idx + 2]
+
+      if (this.scanline >= y && this.scanline <= (y + 8) && this.spriteCount < 8) {
+        this.secondaryOam[this.spriteCount] = { x, y, tileIdx, attr }
+        let patternTableAddress
+
+        const row = this.scanline - y
+
+        if (attr & 0x80) {
+          patternTableAddress = (((this.register.control.spriteTable) * 4096) + (tileIdx * 16) + (7 - row))
+        } else {
+          patternTableAddress = ((this.register.control.spriteTable) * 4096) + (tileIdx * 16) + row
+        }
+        let high = this.bus.cartridge.chrRom[patternTableAddress]
+        let low = this.bus.cartridge.chrRom[patternTableAddress + 8]
+
+        if (attr & 0x40) {
+          high = this.flipbyte(high)
+          low = this.flipbyte(low)
+        }
+
+        this.oamShiftRegisters.lowBitShiftRegisters[this.spriteCount] = low
+        this.oamShiftRegisters.highBigShiftRegisters[this.spriteCount++] = high
+      }
+
+      // if(count >= 8)
+      // this is for sprite overflow
+    }
+  }
+
+
+  clock() {
+    this.counter++
+    this.last = 0
+
+    if (this.scanline > 0 && this.scanline < 241) {
+      if (this.counter > 0 && this.counter < 257) {
+        this.fetchBgPixelData()
+        if (this.register.mask.background) {
+          if (this.scanline === 31) {
+            this.register.status |= 0x40 // clear sprite 0 hit at frame start
+          }
+          const curPixel = (0x8000 >> this.register.fineX)
+          const highBit = ((this.shiftRegister.bgShiftRegisterHigh & curPixel) ? 1 : 0)
+          const lowBit = ((this.shiftRegister.bgShiftRegisterLow & curPixel) ? 1 : 0)
+
+          const bgPixel = ((highBit << 1) | lowBit)
+
+          const highBitAttr = ((this.shiftRegister.attributeShiftRegisterHigh & curPixel) ? 1 : 0)
+          const lowBitAttr = ((this.shiftRegister.attributeShiftRegisterLow & curPixel) ? 1 : 0)
+
+          const bgPallete = ((highBitAttr << 1) | lowBitAttr)
+
+          //foreground
+          let fgPixel = 0
+          let fgPallete
+          let fgPriority
+          for (let i = 0; i < this.spriteCount; i++) {
+            if (this.secondaryOam[i].x === 0) {
+              const highBit = ((this.oamShiftRegisters.highBigShiftRegisters[i] & 0x80) > 0)
+              const lowBit = ((this.oamShiftRegisters.lowBitShiftRegisters[i] & 0x80) > 0)
+              fgPixel = ((highBit << 1) | lowBit)
+              fgPallete = (this.secondaryOam[i].attr & 0x03) + 0x04
+              fgPriority = (this.secondaryOam[i].attr & 0x20) == 0
+            }
+          }
+
+          let palette
+          let pixel
+          if (bgPixel == 0 && fgPixel == 0) {
+            pixel = 0x00
+            palette = 0x00
+          } else if (bgPixel == 0 && fgPixel > 0) {
+            pixel = fgPixel
+            palette = fgPallete
+          } else if (bgPixel > 0 && fgPixel == 0) {
+            pixel = bgPixel
+            palette = bgPallete
+          } else if (bgPixel > 0 && fgPixel > 0) {
+            if (fgPriority) {
+              pixel = fgPixel
+              palette = fgPallete
+            } else {
+              pixel = bgPixel
+              palette = bgPallete
+            }
+          }
+
+          let colorIdx = 0
+          if (pixel === 0) {
+            colorIdx = this.paletteMemory[16]
+          } else {
+            colorIdx = this.paletteMemory[(palette * 4) + pixel]
+          }
+
+          const color = masterPalette[colorIdx]
+
+          const y = this.scanline - 1
+          const x = this.counter - 1
+
+          const yIdx = (y * 256 * 4)
+          const xIdx = x * 4
+
+          this.framebuffer[yIdx + xIdx + 0] = color.r
+          this.framebuffer[yIdx + xIdx + 1] = color.g
+          this.framebuffer[yIdx + xIdx + 2] = color.b
+          this.framebuffer[yIdx + xIdx + 3] = 255
+        }
+      }
+    }
+
+    if (this.scanline > 0 && this.counter === 257) {
+      this.incrementCoarseY()
+      // this.register.status &= (~0x80)
+    }
+
+
+    if (this.scanline === 0)
+      this.transferY()
+
+    if (this.counter === 258) {
+      this.transferX()
+    }
+
+    if (this.scanline >= 0 && this.scanline < 240) {
+      if (this.counter === 258)
+        this.spriteClear()
+
+      if (this.counter === 259)
+        this.spriteEval()
+    }
+
+    if (this.counter > 320 && this.counter < 337) {
+      this.fetchBgPixelData()
+    }
+
+    if (this.scanline === 261 && this.counter === 1) {
+      this.register.status &= ~0x40; // clear sprite 0 hit at frame start
+    }
+
+    if (this.scanline === 241 && this.counter === 1) {
+      if (this.register.control.nmi) {
+        this.bus.cpu.triggerNMI()
+        this.nmi++
+      }
+
+      this.transferY()
+      this.register.status |= 0x80
+
+      // if ((performance.now() - this.last) > 50) {
+      //   postMessage({ type: "display", data: this.framebuffer })
+      // }
+    }
+
+    if (this.counter === 341) {
+      this.counter = 0
+      this.scanline++
+
+      if (this.scanline >= 262) {
+        this.register.t.nametableX = 0
+        this.register.v.nametableX = 0
+        this.scanline = 0
       }
     }
   }
 }
 
-export default PPU
+export default Ppu

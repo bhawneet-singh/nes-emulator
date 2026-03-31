@@ -1,99 +1,48 @@
 <!doctype html>
 <html>
   <head>
-    <title>6502</title>
-    <link rel="stylesheet" href="./main.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Momo+Trust+Sans:wght@200..800&display=swap" rel="stylesheet">
+  <link href="main.css" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   </head>
   <body>
-    <div class="main-view">
-      <div class="crt-screen">
-        <div class="nametable">
-          <canvas id="crt-screen-surface"></canvas>
-          <canvas style="display:none" id="crt-screen-surface-secondary"></canvas>
-          <div class="nes-ppu-ram">
-            <div class="mem-ppu-table">
-              <div class="mem-cell">address</div>
-              <div class="mem-cell">0</div>
-              <div class="mem-cell">1</div>
-              <div class="mem-cell">2</div>
-              <div class="mem-cell">3</div>
-              <div class="mem-cell">4</div>
-              <div class="mem-cell">5</div>
-              <div class="mem-cell">6</div>
-              <div class="mem-cell">7</div>
-              <div class="mem-cell">8</div>
-              <div class="mem-cell">9</div>
-              <div class="mem-cell">a</div>
-              <div class="mem-cell">b</div>
-              <div class="mem-cell">c</div>
-              <div class="mem-cell">d</div>
-              <div class="mem-cell">e</div>
-              <div class="mem-cell">f</div>
-            </div>
+    <div class="root">
+      <div class="status-bar">
+        <div class="cpu-state">
+          <div class="flags"></div>
+          <div class="registers"></div>
+          <div class="cycles"></div>
+          <div style="display:flex; flex-direction:column">
+            <select>
+              <option>abc</option>
+              <option>abc</option>
+              <option>abc</option>
+              <option>abc</option>
+            </select>
+            <button id="start-apu">start APU</button>
+            <button id="init" style="height:50px">init</button>
+            <button id="start" style="height:50px">start</button>
+            <button id="f" style="height:50px">start f</button>
+            <canvas id="pulse-one"></canvas>
+            <canvas id="pulse-two"></canvas>
+            <canvas id="pulse-triangle"></canvas>
+
+            <div class="sprites"></div>
           </div>
-        </div>
-        <div class="pallate-memory">
-          <div class="pallete">
-            <div class="pallete-color"></div>
-            <div class="pallete-color"></div>
-            <div class="pallete-color"></div>
-            <div class="pallete-color"></div>
-          </div>
-        </div>
-        <div class="pattern-table-container">
-          <div class="pattern-table">
-            <canvas height="400" width="400"></canvas>
-          </div>
-          <div class="pattern-table">
-            <canvas height="400" width="400"></canvas>
-          </div>
-          <div class="nes-ram">
-            <div class="mem-table">
-              <div class="mem-cell">addres</div>
-              <div class="mem-cell">0</div>
-              <div class="mem-cell">1</div>
-              <div class="mem-cell">2</div>
-              <div class="mem-cell">3</div>
-              <div class="mem-cell">4</div>
-              <div class="mem-cell">5</div>
-              <div class="mem-cell">6</div>
-              <div class="mem-cell">7</div>
-              <div class="mem-cell">8</div>
-              <div class="mem-cell">9</div>
-              <div class="mem-cell">a</div>
-              <div class="mem-cell">b</div>
-              <div class="mem-cell">c</div>
-              <div class="mem-cell">d</div>
-              <div class="mem-cell">e</div>
-              <div class="mem-cell">f</div>
+          <div class="program-data" style="display:none">
+            <div class="instruction">
+              <div class="break-point"></div>
+              <div class="program-counter"></div>
+              <div>Address</div>
+              <div>Instruction</div>
+              <div>Addressing Mode</div>
             </div>
           </div>
         </div>
       </div>
-      <div class="debugger">
-        <div id="flags" class="flags"></div>
-        <div id="register" class="register"></div>
-        <div id="ppu-register" class="ppu-register"></div>
-        <div class="exec-controls">
-          <div id="start-program" class="icon-container"><i class="fa-solid fa-play"></i></div>
-          <div class="icon-container"><i class="fa-solid fa-pause"></i></div>
-          <div id="step-into-btn" class="icon-container"><i class="fa-solid fa-turn-down"></i></div>
-          <div id="trigger-nmi" class="icon-container"><i class="fa-solid fa-wave-square"></i></div>
-        </div>
-        <div class="program-data" id="program-data">
-          <div class="instruction">
-            <div class="break-point"></div>
-            <div class="program-counter"></div>
-            <div>Address</div>
-            <div>Instruction</div>
-            <div>Addressing Mode</div>
-          </div>
-        </div>
-      </div>
+      <canvas class="nes-display" style="position:fixed; display:none ;right:0;top:0;transform:scale(3); transform-origin:100% 0%;image-rendering:pixelated"></canvas>
     </div>
     <script src="main.js" type="module"></script>
   </body>

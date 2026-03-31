@@ -15,7 +15,7 @@ class RomReader extends DataView {
     this.chrStart = this.prgEnd
     this.chrEnd = (this.chrStart + this.chrRomSize)
 
-    console.log("df", this.prgRomSize.toString("16"))
+    this.mapper = ((this.ctrlByteTwo >> 4) << 4) | (this.ctrlByteOne >> 4);
   }
 
   get prgData() {
@@ -33,12 +33,17 @@ class Cartridge {
     if (romReader.name !== "NES") {
       throw Error("Unkown File Format")
     }
-
-    // this.prgRom = [...testProgram.ldaAbsolute, ...testProgram.andImmidiate]
     this.prgRom = romReader.prgData
     this.chrRom = romReader.chrData
 
-    console.log(this.prgRom[1].toString("16"))
+    console.log("mapper", romReader.mapper)
+    if (romReader.prgRomBanks === 1) {
+      this.prgRom = [...this.prgRom, ...this.prgRom]
+    }
+
+    this.irqVector = (this.prgRom[this.prgRom.length - 1] << 8 | this.prgRom[this.prgRom.length - 2])
+    this.resetVector = (this.prgRom[this.prgRom.length - 3] << 8 | this.prgRom[this.prgRom.length - 4])
+    this.nmiVector = (this.prgRom[this.prgRom.length - 5] << 8 | this.prgRom[this.prgRom.length - 6])
   }
 }
 

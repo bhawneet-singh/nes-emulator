@@ -15,8 +15,8 @@ class STY extends Operation {
     this.updateAndWrite()
   }
 
-  zeropagey = () => {
-    this.fetchZeroPageY(false)
+  zeropagex = () => {
+    this.fetchZeroPageX(false)
     this.updateAndWrite()
   }
 

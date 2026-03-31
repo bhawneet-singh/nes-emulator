@@ -7,6 +7,8 @@ class INC extends Operation {
 
   updateAndWrite = () => {
     this.operand += 1
+    if (this.operand > 255)
+      this.operand = 0
     this.updateFlags({ n: true, z: true })
     this.writeAtAddress()
   }

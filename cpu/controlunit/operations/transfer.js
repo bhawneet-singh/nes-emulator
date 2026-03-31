@@ -31,7 +31,7 @@ class Transfer extends Operation {
 
   txs = () => {
     this.operand = this.cpu.register.X
-    this.updateFlags({ n: true, z: true })
+    // this.updateFlags({ n: true, z: true })
     this.cpu.stackPointer = this.operand
   }
 

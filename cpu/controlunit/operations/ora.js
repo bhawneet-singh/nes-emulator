@@ -42,7 +42,7 @@ class ORA extends Operation {
   }
 
   indirectx = () => {
-    this.fetchAbsoluteY()
+    this.fetchIndirectX()
     this.updateAndWrite()
   }
 

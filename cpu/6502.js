@@ -17,38 +17,26 @@ class CPU {
     this.controlunit = new ControlUnit({ cpu: this })
     this.nmi = false
     this.lastUpdate = performance.now()
-    if (bus)
-      this.nmiVector = ((bus.read(0xfffb) << 8) | bus.read(0xfffa)) || 0xc85f
-    if (bus)
-      this.resetVector = ((bus.read(0xfffd) << 8 | bus.read(0xfffc)))
 
-    this.programCounter = this.resetVector || 0xc79e
-    console.log("nmi-res", this.nmiVector.toString("16"), this.resetVector.toString("16"))
+    this.irqVector = this.bus.cartridge.irqVector
+    this.resetVector = this.bus.cartridge.resetVector
+    this.nmiVector = this.bus.cartridge.nmiVector
+
+    this.programCounter = this.resetVector
+    console.log("reset, nmi", this.resetVector.toString("16"), this.nmiVector.toString("16"))
   }
 
   setBreakPoint = (breakPoint) => this.breakPoint = breakPoint
   runCpu = ({ cycle = 120_000 } = {}) => {
     for (let i = 0; i < cycle; i++) {
-      if (this.programCounter === this.breakPoint) {
-        // this.bus.updateRam()
-        return this.bus.debugger.update()
-      }
-
       if (this.nmi) {
         this.nmi = false
         this.controlunit.operations.stack.nmi()
-        // this.bus.ppu.updateScreen()
-      }
-
-      if ((performance.now() - this.lastUpdate) > 250) {
-        this.bus.debugger.update()
-        // this.bus.updateRam()
-        this.lastUpdate = performance.now()
       }
 
       this.fetch(); this.controlunit.decode(); this.controlunit.execute();
     }
-    requestAnimationFrame(this.runCpu, 100)
+    // requestAnimationFrame(this.runCpu, 100)
   }
 
   triggerNMI = () => this.nmi = true
@@ -60,16 +48,17 @@ class CPU {
     }
   }
 
-  onStepInto = () => {
-    if (this.programCounter < 64 * 1024) {
-      this.fetch(); this.controlunit.decode(); this.controlunit.execute();
-      if (this.nmi) {
-        this.nmi = false
-        this.controlunit.operations.stack.nmi()
-        this.bus.ppu.updateScreen()
-      }
-      this.bus.debugger.update()
-      this.bus.updateRam()
+  clock = () => {
+    this.fetch(); this.controlunit.decode(); this.controlunit.execute();
+    if (this.nmi) {
+      this.nmi = false
+      this.controlunit.operations.stack.nmi()
+    }
+    try {
+      return this.controlunit.operation?.cycles || 7
+    } catch (err) {
+      console.log(this)
+      throw Error(err)
     }
   }
 

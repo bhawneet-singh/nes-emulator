@@ -1,197 +1,91 @@
-*{
+* {
   padding:0;
-  margin:0;
+  margin:0
 }
-  
+
 body {
-  font-family:"VT323";
-  background:black;
-  color:white;
-}
-
-.main-view {
-  display:flex;
-  box-sizing:border-box;
-  border-collapse:collapse;
-  width:100vw;
   height:100vh;
+  width:100vw;
+  font-family: "Momo Trust Sans", sans-serif;
 }
 
-.crt-screen {
+.root {
+  /* background:#5B2C6F; */
+  display:flex;
+  gap:10px;
+  box-sizing:border-box;
   height:100%;
+  width:100%;
+  padding:13px;
+}
+
+.status-bar {
+  width:30%;
+}
+
+.screen {
   width:70%;
-  border: 1px solid white;
-  border-collapse:collapse;
+  background:white;
+  border-radius:15px;
+}
+
+.title {
+  /* color:white; */
+  font-size:40px
+}
+
+.cpu-state {
+  margin-top:20px;
   display:flex;
   flex-direction:column;
-  justify-content:space-between;
-  align-items:center;
-  box-sizing:border-box;
-}
-
-.pattern-table-container {
-  border:1px solid white;
-  display:flex;
-  width:100%;
-}
-
-.pattern-table {
-  border:1px solid white;
-  position:relative;
-}
-
-.pixel {
-  background:white;
-  position:absolute;
-  left:50px;
-  top:50px;
-  height:3.12px;
-  width:3.12px;
+  /* color:white; */
 }
 
 .flags {
+  width:100%;
   display:flex;
-  border: 1px solid white;
-  border-collapse:collapse;
   justify-content:space-between;
-  box-sizing:border-box;
-  padding:20px;
+
 }
 
-.register {
+.registers {
   display:flex;
-  border: 1px solid white;
+  margin-top:10px;
   justify-content:space-between;
-  box-sizing:border-box;
-  font-size:25px;
-  padding:20px;
-}
-
-.ppu-register {
-  display:flex;
-  border: 1px solid white;
-  justify-content:space-between;
-  box-sizing:border-box;
-  font-size:25px;
-  padding:20px;
-}
-
-.exec-controls {
-  display:flex;
-  border: 1px solid white;
-  justify-content:space-between;
-  box-sizing:border-box;
-  font-size:16px;
-  padding:5px;
-}
-
-.icon-container {
-  background:white;
-  color:black;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  cursor:pointer;
-  border-radius:20px;
-  max-height:40px;
-  max-width:40px;
-  min-height:40px;
-  min-width:40px;
-}
-
-.icon-container:hover {
-  background:red;
-  color:white;
-}
-
-.debugger {
-  font-size:40px;
-  box-sizing:border-box;
-  display:flex;
-  flex-direction:column;
-  width:30%;
-  height:100%;
+  text-transform:uppercase;
 }
 
 .program-data {
-  height:100%;
-  border:1px solid white;
-  overflow-y:auto;
   display:flex;
-  box-sizing:border-box;
+  margin-top:20px;
   flex-direction:column;
-  /* padding:0 10px; */
-  font-size:22px;
+  height:700px;
+  overflow-y:auto;
 }
 
 .instruction {
-  padding:0 10px;
   display:grid;
+  cursor:pointer;
   grid-template-columns:5% 5% 20% 40% 30%;
   border-bottom:1px solid white;
   align-items:center;
 }
 
-.break-point {
-  cursor:pointer;
-  height:100%;
-  width:100%;
-}
-
-.program-counter {
-  color:red;
-  font-size:14px;
-}
 
 .nes-ram,.nes-ppu-ram {
   width:100%;
-  height:400px;
+  height:700px;
   overflow-y:scroll;
 }
 
-.nes-ppu-ram {
- height:745px
-}
 
-.mem-table,.mem-ppu-table {
-  display:flex;
-  width:100%;
-  justify-content:space-around
-}
-
-.mem-cell {
-  height:100%;
-  width:100%;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  border:1px solid white
-}
-
-.pallate-memory {
-  display:flex;
-  gap:5px;
-  height:40px;
+.mem-table {
+  display:grid;
+  grid-template-columns:10% repeat(16,1fr);
   width:100%;
 }
 
-.pallete {
+.sprites {
   display:flex;
-}
-
-.pallete-color {
-  height:20px;
-  width:20px;
-}
-
-.nametable {
-  display:flex;
-  width:100%;
-  border:1px solid red
-}
-
-#crt-screen-surface {
-  image-rendering : pixelated;
-  transform : scale(3);
-  transform-origin : 0 0;
+  flex-direction:column
 }

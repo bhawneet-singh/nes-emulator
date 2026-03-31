@@ -14,9 +14,9 @@ class ControlUnit {
       [opc.RTI_IMP, opc.EOR_INX,    null,     null,    null,     opc.EOR_ZRO, opc.LSR_ZRO, null, opc.PHA_IMP, opc.EOR_IMM, opc.LSR_ACC, null, opc.JMP_ABS, opc.EOR_ABS, opc.LSR_ABS, null], // 4
       [opc.BVC_REL, opc.EOR_INY,    null,     null,    null,     opc.EOR_ZPX, opc.LSR_ZPX, null, opc.CLI_IMP, opc.EOR_ABY,     null   , null,    null,     opc.EOR_ABX, opc.LSR_ABX, null], // 5
       [opc.RTS_IMP, opc.ADC_IDX,    null,     null,    null,     opc.ADC_ZRO, opc.ROR_ZRO, null, opc.PLA_IMP, opc.ADC_IMM, opc.ROR_ACC, null, opc.JMP_IND, opc.ADC_ABS, opc.ROR_ABS, null], // 6
-      [opc.BVC_REL, opc.ADC_IDY,    null,     null,    null,     opc.ADC_ZPX, opc.ROR_ZPX, null, opc.SEI_IMP, opc.ADC_ABY,     null   , null,    null,     opc.ADC_ABX, opc.ROR_ABX, null], // 7
+      [opc.BVS_REL, opc.ADC_IDY,    null,     null,    null,     opc.ADC_ZPX, opc.ROR_ZPX, null, opc.SEI_IMP, opc.ADC_ABY,     null   , null,    null,     opc.ADC_ABX, opc.ROR_ABX, null], // 7
       [    null   , opc.STA_INX,    null,     null, opc.STY_ZRO, opc.STA_ZRO, opc.STX_ZRO, null, opc.DEY_IMP,     null   , opc.TXA_IMP, null, opc.STY_ABS, opc.STA_ABS, opc.STX_ABS, null], // 8
-      [opc.BCC_REL, opc.STA_INY,    null,     null, opc.STY_ZPY, opc.STA_ZPX, opc.STX_ZRY, null, opc.TYA_IMP, opc.STA_ABY, opc.TXS_IMP, null,    null,     opc.STA_ABX,     null   , null], // 9
+      [opc.BCC_REL, opc.STA_INY,    null,     null, opc.STY_ZPX, opc.STA_ZPX, opc.STX_ZRY, null, opc.TYA_IMP, opc.STA_ABY, opc.TXS_IMP, null,    null,     opc.STA_ABX,     null   , null], // 9
       [opc.LDY_IMM, opc.LDA_IDX, opc.LDX_IMM, null, opc.LDY_ZRO, opc.LDA_ZRO, opc.LDX_ZRO, null, opc.TAY_IMP, opc.LDA_IMM, opc.TAX_IMP, null, opc.LDY_ABS, opc.LDA_ABS, opc.LDX_ABS, null], // a
       [opc.BCS_REL, opc.LDA_IDY,    null,     null, opc.LDY_ZPX, opc.LDA_ZPX, opc.LDX_ZPY, null, opc.CLV_IMP, opc.LDA_ABY, opc.TSX_IMP, null, opc.LDY_ABX, opc.LDA_ABX, opc.LDX_ABY, null], // b
       [opc.CPY_IMM, opc.CMP_IDX,    null,     null, opc.CPY_ZRO, opc.CMP_ZRO, opc.DEC_ZRO, null, opc.INY_IMP, opc.CMP_IMM, opc.DEX_IMP, null, opc.CPY_ABS, opc.CMP_ABS, opc.DEC_ABS, null], // c

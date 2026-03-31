@@ -67,6 +67,7 @@ class Branch extends Operation {
   }
 
   bvs = () => {
+    console.log("this", this.cpu.flags.V)
     if (this.cpu.flags.V) {
       this.branch()
     } else {

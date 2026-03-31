@@ -1,79 +1,60 @@
 import { Cartridge } from "../cartridge/cartridge.js"
 import { CPU } from "../cpu/6502.js"
-import Debugger from "../debugger/debugger.js"
-import PPU from "../ppu/newPPU.js"
+// import Debugger from "../debugger/debugger.js"
+import PPU from "../ppu/ppu.js"
 
 class Bus {
   constructor({ cartridge }) {
     this.cartridge = new Cartridge({ buffer: cartridge })
     this.ram = new Uint8Array(2 * 1024).fill(0)
-
     this.cpu = new CPU({ bus: this })
     this.ppu = new PPU({ bus: this })
-    this.debugger = new Debugger({ bus: this })
-
-    this.memoryViewer = document.querySelector(".nes-ram")
-    this.memoryRow = document.querySelector(".mem-table").cloneNode(true)
-
-    this.updateRam()
+    this.controller = [0, 0, 0, 0, 0, 0, 0, 0]
+    this.shiftRegister = 0x0
+    this.strobe = 1
+    // this.debugger = new Debugger({ bus: this })
   }
 
   read = (address) => {
-    // console.log("df", address.toString("16"))
-    if (address >= 0x0000 && address <= 0x0800) {
-      // console.log("trying to access ", address.toString("16"))
-      return this.ram[address]
-    }
+    if (address >= 0x0000 && address <= 0x1fff) {
+      // if ((address % 0x0800) === 0x18) {
+      //   console.log("found", this.cpu.programCounter.toString("16"))
+      // }
 
-    if (address >= 2000 && address <= 0x2007) {
+      return this.ram[address % 0x0800]
+    } else if (address >= 0x2000 && (address <= 0x2007)) {
       return this.ppu.read(address)
-    }
-
-    if (address >= 0x8000 && address <= 0xFFFF) {
-      // console.log("here", address.toString("16"))
-      const effective = address - 0x8000
+    } else if (address >= 0x8000 && address <= 0xFFFF) {
       const data = this.cartridge.prgRom[address - 0x8000]
-      // console.log("data --", effective.toString("16"))
+      if (address >= 0xe805 && address <= 0xe810) {
+      } else {
+        // console.log(address.toString("16"), (address - 0x8000).toString("16"), data.toString("16"))
+      }
+      return data
+    } else if (address === 0x4016) {
+      const data = ((this.shiftRegister & 0x80) > 0) ? 1 : 0
+      this.shiftRegister <<= 1
       return data
     }
-
-    // console.log("trying to access ", address.toString("16"))
     return 0
   }
 
   write = (address, value) => {
-    // console.log(value.toString("16"), "data written at", address.toString("16"))
-
-    if (address >= 0x0000 && address <= 0x0800) {
-      this.ram[address] = value
+    if (address >= 0x0000 && address <= 0x1fff) {
+      this.ram[address % 0x0800] = value
     } else if (address >= 2000 && address <= 0x2007) {
-      // console.log("trying to access ppu", address.toString("16"), value.toString("16"))
       this.ppu.write(address, value)
     } else if (address === 0x4014) {
       this.ppu.dma(address, value)
-    } else if (address >= 4000 && address <= 0x4017) {
-      // console.log("trying to access ppu", address.toString("16"), value.toString("16"))
+    } else if (address === 0x4016) {
+      this.shiftRegister = parseInt(this.controller.map(val => val ? 1 : 0).join(""), 2)
+    } else if (address >= 0x4000 && address <= 0x400B) {
+      postMessage({ type: "apu", data: { address, value } })
     }
   }
 
   getHexString = (number, digit = 4) => {
     return "0x" + number.toString("16").padStart(digit, "0");
-  }
-
-
-  updateRam = () => {
-    let i = 0
-    this.memoryViewer.innerHTML = ""
-    this.memoryViewer.appendChild(this.memoryRow)
-    while (i < this.ram.length) {
-      const clone = this.memoryRow.cloneNode(true)
-      clone.children[0].textContent = this.getHexString(i)
-      for (let j = 0; j < 16; j++, i++) {
-        clone.children[j + 1].textContent = this.ram[i].toString("16")
-      }
-
-      this.memoryViewer.appendChild(clone)
-    }
   }
 }
 

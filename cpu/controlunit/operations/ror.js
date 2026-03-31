@@ -6,8 +6,8 @@ class ROR extends Operation {
   }
 
   update = () => {
-    this.operand = (((this.operand & 0x1) << 8) | ((this.operand >> 1) | (this.cpu.flags.C << 7)))
-    this.updateFlags({ n: true, z: true, c: true })
+    this.operand = (((this.operand & 0b1) << 8) | ((this.operand >> 1) | (this.cpu.flags.C << 7)))
+    this.updateFlags({ n: true, z: true, c: true }) // this hack for donkey kong
   }
 
   accumulator = () => {

@@ -59,7 +59,11 @@ class Operations {
   }
 
   getOpcode() {
-    const noimp = () => console.log("Instruction not Implementated")
+    const noimp = () => {
+      console.log(this.cpu, this.cpu.programCounter.toString("16"));
+      postMessage({ type: "ram", data: { ram: this.cpu.bus.ram } })
+      throw Error("Instruction not Implementated")
+    }
     return {
       LOG_TST: { name: "???", type: "implied", cycles: 1, length: 1, exec: () => console.log("no instruction") },
       //ADC
@@ -130,7 +134,7 @@ class Operations {
       CLV_IMP: { name: "CLV", type: "implied", cycles: 2, length: 1, exec: this.flags.clv },
 
       //CLD
-      CLD_IMP: { name: "CLD", type: "implied", cycles: 2, length: 1, exec: this.flags.clv },
+      CLD_IMP: { name: "CLD", type: "implied", cycles: 2, length: 1, exec: this.flags.cld },
 
       //CMP
       CMP_IMM: { name: "CMP", type: "immediate", cycles: 2, length: 2, exec: this.cmp.immediate },
@@ -225,7 +229,7 @@ class Operations {
       LSR_ABX: { name: "LSR", type: "absolute,x", cycles: 7, length: 3, exec: this.lsr.absolutex },
 
       //NOP
-      NOP_IMP: { name: "NOP", type: "implied", cycles: 2, length: 1, exec: this.stack.rti },
+      NOP_IMP: { name: "NOP", type: "implied", cycles: 2, length: 1, exec: () => { } },
 
       //ORA
       ORA_IMM: { name: "ORA", type: "immediate", cycles: 2, length: 2, exec: this.ora.immediate },
@@ -304,7 +308,7 @@ class Operations {
 
       //STY
       STY_ZRO: { name: "STY", type: "zeropage", cycles: 3, length: 2, exec: this.sty.zeropage },
-      STY_ZPY: { name: "STY", type: "zeropage,x", cycles: 4, length: 2, exec: this.sty.zeropagey },
+      STY_ZPX: { name: "STY", type: "zeropage,x", cycles: 4, length: 2, exec: this.sty.zeropagex },
       STY_ABS: { name: "STY", type: "absolute", cycles: 4, length: 3, exec: this.sty.absolute },
 
       //TAX
